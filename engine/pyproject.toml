@@ -1,0 +1,8 @@
+[project]
+name = "ward-engine"
+version = "1.0.0"
+description = "Ward cognitive engine: perception, attention, memory and knowledge representation"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

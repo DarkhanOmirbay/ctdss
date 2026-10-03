@@ -1,0 +1,61 @@
+{
+  "persona": "P036",
+  "note": "Glucose, heart rate, METs, meal macros and meal photos come from CGMacros participant 36 (dates shifted by the dataset authors). Typed text, the voice recording (synthesised with macOS text-to-speech), sleep hours and feedback are demo inputs written by the team to match each photographed meal.",
+  "scenarios": [
+    {
+      "id": "E1",
+      "title": "High-carb lunch, then a sedentary afternoon",
+      "analysis_time": "2022-04-03 13:45",
+      "meal_time": "2022-04-03 11:45",
+      "text": "Chicken burrito with white rice and beans for lunch. Then I sat at my desk.",
+      "photo": "cgmacros/photos/00000039-PHOTO-2022-4-3-11-45-0.jpg",
+      "voice": null,
+      "sleep_hours": 6.5,
+      "feedback": {"response": "dismissed", "note": "I can't walk after lunch, I'm at work."}
+    },
+    {
+      "id": "E2",
+      "title": "Balanced lunch with a flat glucose response",
+      "analysis_time": "2022-04-05 13:59",
+      "meal_time": "2022-04-05 11:59",
+      "text": "Salad bowl with grilled chicken, black beans, corn salsa and lettuce. No rice, no tortilla.",
+      "photo": "cgmacros/photos/00000057-PHOTO-2022-4-5-11-59-0.jpg",
+      "voice": null,
+      "sleep_hours": 7.5,
+      "feedback": null
+    },
+    {
+      "id": "E3",
+      "title": "Repeat high-carb lunch: memory changes the advice",
+      "analysis_time": "2022-04-07 14:36",
+      "meal_time": "2022-04-07 12:36",
+      "text": null,
+      "photo": "cgmacros/photos/00000071-PHOTO-2022-4-7-12-36-0.jpg",
+      "voice": "demo_inputs/voice_lunch_2022-04-07.wav",
+      "sleep_hours": 7.0,
+      "feedback": {"response": "accepted", "note": "OK, I'll try a bowl without the tortilla."}
+    },
+    {
+      "id": "E4",
+      "title": "Night-time low confirmed by both sensors",
+      "analysis_time": "2022-04-08 00:25",
+      "meal_time": null,
+      "text": "Woke up sweaty and shaky.",
+      "photo": null,
+      "voice": null,
+      "sleep_hours": null,
+      "feedback": null
+    },
+    {
+      "id": "E5",
+      "title": "Primary sensor offline: unverified low reading",
+      "analysis_time": "2022-04-09 17:30",
+      "meal_time": null,
+      "text": null,
+      "photo": null,
+      "voice": null,
+      "sleep_hours": null,
+      "feedback": null
+    }
+  ]
+}

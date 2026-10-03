@@ -1,0 +1,15 @@
+# build context of the API image is the repository root
+.git
+frontend
+**/node_modules
+**/.next
+**/__pycache__
+**/.pytest_cache
+**/.venv
+engine/outputs
+engine/notebooks
+engine/tests
+backend/tests
+*.db
+.env
+.env.*

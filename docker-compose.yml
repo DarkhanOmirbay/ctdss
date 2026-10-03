@@ -1,0 +1,78 @@
+name: ward
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ward
+      POSTGRES_USER: ward
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ward -d ward"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "127.0.0.1:${WARD_DB_PORT:-5433}:5432"   # for local inspection only
+    restart: unless-stopped
+
+  redis:  # working memory (expiring keys) and login rate limiting; nothing is persisted
+    image: valkey/valkey:8-alpine
+    command: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    image: ward-api:latest   # fixed name, so a second stack (-p ward-e2e) reuses the build
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      WARD_ENVIRONMENT: production
+      WARD_DATABASE_URL: postgresql+psycopg://ward:${POSTGRES_PASSWORD}@db:5432/ward
+      WARD_REDIS_URL: redis://redis:6379/0
+      WARD_JWT_SECRET: ${WARD_JWT_SECRET:?Set WARD_JWT_SECRET in .env}
+      WARD_DEMO_PATIENT_PASSWORD: ${WARD_DEMO_PATIENT_PASSWORD:?Set WARD_DEMO_PATIENT_PASSWORD in .env}
+      WARD_DEMO_CLINICIAN_PASSWORD: ${WARD_DEMO_CLINICIAN_PASSWORD:?Set WARD_DEMO_CLINICIAN_PASSWORD in .env}
+      WARD_COOKIE_SECURE: ${WARD_COOKIE_SECURE:-false}   # true when served over HTTPS
+      WARD_USE_MODELS: ${WARD_USE_MODELS:-true}
+      WARD_UPLOADS_DIR: /data/uploads
+    volumes:
+      - models:/models          # Hugging Face cache (photo + speech models, ~0.8 GB)
+      - uploads:/data/uploads   # meal photos kept with consent
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WARD_API_PORT:-8010}:8000"   # API docs at http://localhost:8010/api/docs
+    restart: unless-stopped
+
+  web:
+    image: ward-web:latest
+    build:
+      context: ./frontend
+      args:
+        WARD_API_INTERNAL_URL: http://api:8000
+        NEXT_PUBLIC_DEMO_PATIENT_PASSWORD: ${WARD_DEMO_PATIENT_PASSWORD}
+        NEXT_PUBLIC_DEMO_CLINICIAN_PASSWORD: ${WARD_DEMO_CLINICIAN_PASSWORD}
+    environment:
+      WARD_API_INTERNAL_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WARD_WEB_PORT:-3100}:3000"   # the app: http://localhost:3100
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  models:
+  uploads:

@@ -13,6 +13,9 @@ It replays the real recording of one CGMacros participant (61-year-old man with 
 arriving live, and turns glucose, activity, meal logs, text, meal photos and voice notes into a coaching message,
 a request for more data, or a summary for professional review.
 
+This folder is the engine on its own (library, notebook, command-line demo). The web app that serves it —
+FastAPI, PostgreSQL, Redis and a Next.js front end — is described in the [repository README](../README.md).
+
 ## Quick start
 
 Python 3.10 or newer (tested with 3.12). From this folder:
@@ -24,7 +27,6 @@ uv pip install -r requirements-ml.txt                       # optional: photo + 
 
 python run_demo.py                                          # five scenarios end to end in the terminal
 jupyter notebook notebooks/Ward_Assignment3_Demo.ipynb      # module-by-module walkthrough (already executed)
-streamlit run app.py                                        # web demo at http://localhost:8501
 python -m pytest -q                                         # reproducibility checks (7 tests, ~2 s)
 ```
 
@@ -39,7 +41,7 @@ starts from an empty long-term memory, so the results are reproducible.
 | Perception: features, entities, signals, justification | `ward/perception.py` (`clean_glucose`, `meal_response`, `parse_text`, `recognize_meal_photo`, `transcribe_voice`, `perceive`) | 2 |
 | Attention: criterion, ranking, high vs low comparison | `ward/attention.py` (`attend`, `score_meal`, `anomaly_scores`) | 3 |
 | Short-term memory (Python structures) | `ward/memory.py` (`ShortTermMemory`, `deque`) | 4 |
-| Long-term memory (SQLite), write + retrieve, persistence | `ward/memory.py` (`LongTermMemory`) → `outputs/ward_memory.db` | 4 |
+| Long-term memory (SQL), write + retrieve, persistence | `ward/memory.py` (`LongTermMemory`, SQLAlchemy Core) → `outputs/ward_memory.db` here, PostgreSQL in the web app | 4 |
 | Stored information changes a later decision | E1 feedback → E3 (`knowledge.r_preferences`, `r_personal_evidence`) | 4, 6 |
 | Data needing consent + protection measure | `memory.SENSITIVE_WITHOUT_CONSENT`, `redact`, `consent_media` | 4 |
 | Knowledge representation: ≥ 3 entities, relations, ≥ 3 rules/queries, visualisation | `ward/knowledge.py` (10 entity types, 12 relation types, 11 rules, 5 queries), `ward/viz.py` | 5 |
@@ -55,13 +57,12 @@ starts from an empty long-term memory, so the results are reproducible.
 | E4 | night-time low confirmed by both sensors, "sweaty and shaky" | safety message, coaching paused, clinician summary (PDF) |
 | E5 | Dexcom offline, backup sensor reads 59 mg/dL | cannot verify → asks for a fingerstick check |
 
-Web demo deep links: `http://localhost:8501/?scenario=E3&run=1`.
-For the live demo, run E1, press **Dismiss** with a comment, then run E3 and the advice changes.
+For the live demo in the web app, run E1, press **Dismiss** with a comment, then run E3 and the advice changes.
 
 ## Project structure
 
 ```
-ward_prototype/
+engine/
 ├── ward/
 │   ├── config.py       thresholds and paths
 │   ├── data.py         Input: CGMacros import, persona, live replay
@@ -76,8 +77,7 @@ ward_prototype/
 │   ├── cgmacros/       CGMacros-036.csv, bio_036.csv, photos/ (resized to 768 px)
 │   └── demo_inputs/    scenarios.json, voice note (.wav) + transcript
 ├── notebooks/Ward_Assignment3_Demo.ipynb
-├── outputs/            ward_memory.db, clinician_summary_E4.pdf, knowledge_graph_E3.png (generated)
-├── app.py              Streamlit web demo
+├── outputs/            ward_memory.db, clinician_summary_E4.pdf, knowledge_graph_E3.png (generated, git-ignored)
 ├── run_demo.py         command-line demo
 └── tests/test_ward.py
 ```

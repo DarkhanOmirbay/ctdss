@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Ward palette (same colour coding as the Assignment 2 architecture) */
+@theme {
+  --color-navy-50: #eef3f9;
+  --color-navy-100: #d9e3ef;
+  --color-navy-200: #b3c6dd;
+  --color-navy-500: #3a5a85;
+  --color-navy-600: #2a4a73;
+  --color-navy-700: #1f3a5f;
+  --color-navy-900: #132640;
+
+  --color-module-input: #1a4f8b;
+  --color-module-perception: #1b7db5;
+  --color-module-attention: #1b7db5;
+  --color-module-memory: #6a4c93;
+  --color-module-knowledge: #b45309;
+  --color-module-output: #2e7d32;
+  --color-module-review: #c0392b;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-navy-500;
+}

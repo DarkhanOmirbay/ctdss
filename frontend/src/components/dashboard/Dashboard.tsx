@@ -187,9 +187,9 @@ export function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <Card title="Glucose" subtitle="Six hours up to the replay clock — only data recorded so far is visible"
-          actions={glucose.loading ? <Spinner label="" /> : null}>
+          actions={glucose.loading ? <Spinner label="" /> : null} className="flex flex-col" bodyClassName="flex-1">
           {glucose.data ? (
-            <GlucoseChart data={glucose.data} marker={fields.analysisTime} />
+            <GlucoseChart data={glucose.data} marker={fields.analysisTime} fill />
           ) : glucose.error ? (
             <Alert tone="error">{glucose.error}</Alert>
           ) : (
@@ -199,7 +199,7 @@ export function Dashboard() {
 
         <Card title="Log & analyse" subtitle={scenario ? `Scenario ${scenario.id} — edit anything you like` : "Custom analysis"}>
           <form onSubmit={analyze} className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
               <label className="block text-sm font-medium text-slate-700">
                 Meal
                 <select value={fields.mealTime ?? ""} disabled={!meals.data}

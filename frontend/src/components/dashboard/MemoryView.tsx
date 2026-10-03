@@ -8,6 +8,15 @@ import { ApiError, api } from "@/lib/api";
 import { fmtDateTime, formatDuration, humanize, signed } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 
+// rows per long-term memory table; short labels so the five counters fit side by side
+const TABLE_LABELS: Record<string, string> = {
+  profile: "Profile",
+  meal_events: "Meals",
+  recommendations: "Decisions",
+  feedback: "Feedback",
+  preferences: "Preferences",
+};
+
 export function MemoryView() {
   const memory = useApi("memory", api.memory);
   const [confirming, setConfirming] = useState(false);
@@ -56,7 +65,7 @@ export function MemoryView() {
 
         <Card title="Long-term memory">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            {Object.entries(lt.counts).map(([k, v]) => <Stat key={k} label={humanize(k)} value={v} />)}
+            {Object.entries(lt.counts).map(([k, v]) => <Stat key={k} label={TABLE_LABELS[k] ?? humanize(k)} value={v} />)}
           </div>
           <p className="mt-5 text-xs font-medium uppercase tracking-wide text-slate-500">Learned preferences</p>
           {prefs.length ? (

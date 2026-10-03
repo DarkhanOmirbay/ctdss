@@ -1,5 +1,6 @@
 "use client";
 
+import clsx from "clsx";
 import { useMemo } from "react";
 import {
   CartesianGrid,
@@ -44,7 +45,13 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: { paylo
   );
 }
 
-export function GlucoseChart({ data, marker, height = 300 }: { data: GlucoseWindow; marker?: string | null; height?: number }) {
+/** `height` is the chart's height; with `fill` it is the minimum and the chart grows to fill its parent. */
+export function GlucoseChart({ data, marker, height = 300, fill = false }: {
+  data: GlucoseWindow;
+  marker?: string | null;
+  height?: number;
+  fill?: boolean;
+}) {
   const rows: Row[] = useMemo(
     () => data.points.map((p) => ({ ts: new Date(p.t).getTime(), dexcom: p.dexcom, libre: p.libre, libre_cal: p.libre_cal })),
     [data.points],
@@ -56,8 +63,9 @@ export function GlucoseChart({ data, marker, height = 300 }: { data: GlucoseWind
   const [low, high] = data.target;
 
   return (
-    <div>
-      <div style={{ height }} role="img" aria-label={`Glucose from ${fmtDateTime(data.start)} to ${fmtDateTime(data.end)}`}>
+    <div className={clsx(fill && "flex h-full flex-col")}>
+      <div style={fill ? { minHeight: height } : { height }} className={clsx(fill && "flex-1")}
+        role="img" aria-label={`Glucose from ${fmtDateTime(data.start)} to ${fmtDateTime(data.end)}`}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={rows} margin={{ top: 18, right: 12, bottom: 0, left: -12 }}>
             <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" vertical={false} />
@@ -78,7 +86,8 @@ export function GlucoseChart({ data, marker, height = 300 }: { data: GlucoseWind
             ))}
             {marker && (
               <ReferenceLine x={new Date(marker).getTime()} stroke="#1f3a5f" strokeDasharray="6 4"
-                label={{ value: "now", position: "insideTopRight", fill: "#1f3a5f", fontSize: 11 }} />
+                // above the plot, so it never collides with a meal label inside it
+                label={{ value: "now", position: "top", fill: "#1f3a5f", fontSize: 11 }} />
             )}
             <Line type="monotone" dataKey="libre" stroke="#94a3b8" strokeWidth={1.2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
             <Line type="monotone" dataKey="libre_cal" stroke="#1b7db5" strokeWidth={1.2} strokeDasharray="2 3" dot={false} isAnimationActive={false} />

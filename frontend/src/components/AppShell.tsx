@@ -9,6 +9,7 @@ import { useState, type ReactNode } from "react";
 import { ModelStatus } from "@/components/ModelStatus";
 import { Badge, Button } from "@/components/ui";
 import { api } from "@/lib/api";
+import { homeFor } from "@/lib/routes";
 import type { User } from "@/lib/types";
 
 const NAV = {
@@ -50,7 +51,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href={homeFor(user.role)} className="flex items-center gap-2">
             <span className="flex size-8 items-center justify-center rounded-xl bg-navy-700 text-white">
               <Activity className="size-4" aria-hidden />
             </span>
@@ -80,7 +81,8 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
       </header>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">{children}</main>
       <footer className="border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-        Ward research prototype — not a medical device. Data: CGMacros participant 36 (PhysioNet, CC BY-NC-SA 4.0).
+        Ward research prototype — not a medical device. Data: CGMacros participant 36 (PhysioNet, CC BY-NC-SA 4.0).{" "}
+        <Link href="/" className="font-medium text-navy-600 hover:text-navy-700">About this project</Link>
       </footer>
     </div>
   );

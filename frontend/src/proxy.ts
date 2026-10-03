@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const SESSION_COOKIE = "ward_session";
-const PUBLIC_PATHS = new Set(["/login"]);
+const PUBLIC_PATHS = new Set(["/", "/login"]); // the landing page and sign-in
 
 /** Send visitors without a session cookie to /login. The API still validates every request. */
 export function proxy(request: NextRequest) {
@@ -10,7 +10,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
   const login = new URL("/login", request.url);
-  if (pathname !== "/") login.searchParams.set("next", pathname + search);
+  login.searchParams.set("next", pathname + search);
   return NextResponse.redirect(login);
 }
 

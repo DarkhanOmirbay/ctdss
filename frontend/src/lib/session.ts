@@ -2,6 +2,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { homeFor } from "./routes";
 import type { Role, User } from "./types";
 
 const API = process.env.WARD_API_INTERNAL_URL ?? "http://localhost:8010";
@@ -19,10 +20,10 @@ export async function getSessionUser(): Promise<User | null> {
   }
 }
 
-/** Use at the top of a page: signed-out users go to /login, wrong roles go home. */
+/** Use at the top of a page: signed-out users go to /login, wrong roles go to their own home page. */
 export async function requireRole(role: Role): Promise<User> {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  if (user.role !== role) redirect("/");
+  if (user.role !== role) redirect(homeFor(user.role));
   return user;
 }

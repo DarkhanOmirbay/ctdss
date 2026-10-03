@@ -19,6 +19,19 @@ async function analyse(page: Page, scenario: string) {
 }
 
 test.describe.serial("Ward web app", () => {
+  test("the landing page explains the project and leads to the demo", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("perceives, attends, remembers and explains");
+    await expect(page.getByRole("link", { name: /nateraw\/food/ })).toHaveAttribute("href", "https://huggingface.co/nateraw/food");
+    await expect(page.getByRole("link", { name: /openai\/whisper-tiny\.en/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Implementation of a cognitive prototype of an AI system" })).toBeVisible();
+    await expect(page.getByText("Compare a high and a low example")).toBeVisible();
+    await page.getByRole("link", { name: "Try the live demo" }).first().click();
+    await expect(page).toHaveURL(/\/login$/);
+    await page.getByRole("link", { name: "About Ward" }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
   test("signed-out visitors are sent to the login page", async ({ page }) => {
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login\?next=%2Fdashboard/);
@@ -90,6 +103,10 @@ test.describe.serial("Ward web app", () => {
     await signIn(page, "clinician", CLINICIAN_PASSWORD);
     await expect(page).toHaveURL(/\/clinician/);
     await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/clinician$/);
+    // signed in, the landing page leads back into the app
+    await page.goto("/");
+    await page.getByRole("link", { name: "Open escalations" }).first().click();
     await expect(page).toHaveURL(/\/clinician$/);
   });
 });

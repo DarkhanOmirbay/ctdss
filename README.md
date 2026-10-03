@@ -28,7 +28,8 @@ cp .env.example .env        # then put real secrets in .env (see the comment in 
 docker compose up --build   # first build ~10 min (CPU PyTorch); the models (~0.8 GB) download on first start
 ```
 
-Open **http://localhost:3100** and use the demo buttons on the sign-in page:
+Open **http://localhost:3100**. The landing page explains the project, the models it uses and how each requirement of
+Assignment 3 is met; **Try the live demo** leads to the sign-in page, where the demo buttons fill in an account:
 
 | Account | Username | Role |
 |---|---|---|
@@ -65,7 +66,7 @@ Also try **Live replay** (the clock advances 5 minutes per tick), your own meal 
 engine/     cognitive engine (Python): perception, attention, memory, knowledge, pipeline,
             CGMacros participant 36 data, executed Jupyter notebook, CLI demo, tests
 backend/    FastAPI service: auth, uploads, runs, memory, clinician API, Alembic migrations, tests
-frontend/   Next.js app: dashboard, result explanation, memory, clinician views, Playwright e2e
+frontend/   Next.js app: landing page, dashboard, result explanation, memory, clinician views, Playwright e2e
 docker-compose.yml, .env.example
 ```
 

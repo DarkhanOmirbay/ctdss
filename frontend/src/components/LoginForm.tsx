@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 
 import { Alert, Button } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
+import { homeFor } from "@/lib/routes";
 
 const DEMO = {
   patient: process.env.NEXT_PUBLIC_DEMO_PATIENT_PASSWORD ?? "",
@@ -31,7 +32,7 @@ export function LoginForm() {
     setError(null);
     try {
       const user = await api.login(username, password);
-      router.replace(next ?? (user.role === "clinician" ? "/clinician" : "/dashboard"));
+      router.replace(next ?? homeFor(user.role));
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Sign-in failed. Please try again.");

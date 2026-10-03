@@ -43,6 +43,20 @@ const VARIANTS: Record<Variant, string> = {
   danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300",
 };
 
+type Size = "sm" | "md" | "lg";
+
+/** Button styling, also used for links that look like buttons. */
+export function buttonClasses(variant: Variant = "primary", size: Size = "md", className?: string): string {
+  return clsx(
+    "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors disabled:cursor-not-allowed",
+    size === "sm" && "px-3 py-1.5 text-sm",
+    size === "md" && "px-4 py-2 text-sm",
+    size === "lg" && "px-5 py-3 text-base",
+    VARIANTS[variant],
+    className,
+  );
+}
+
 export function Button({
   variant = "primary",
   size = "md",
@@ -54,7 +68,7 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;
-  size?: "sm" | "md" | "lg";
+  size?: Size;
   loading?: boolean;
   icon?: ReactNode;
 }) {
@@ -62,14 +76,7 @@ export function Button({
     <button
       {...props}
       disabled={disabled || loading}
-      className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors disabled:cursor-not-allowed",
-        size === "sm" && "px-3 py-1.5 text-sm",
-        size === "md" && "px-4 py-2 text-sm",
-        size === "lg" && "px-5 py-3 text-base",
-        VARIANTS[variant],
-        className,
-      )}
+      className={buttonClasses(variant, size, className)}
     >
       {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : icon}
       {children}

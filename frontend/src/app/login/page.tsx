@@ -1,8 +1,11 @@
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { LoginForm } from "@/components/LoginForm";
+import { homeFor } from "@/lib/routes";
 import { getSessionUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -17,7 +20,8 @@ const STEPS = [
 ];
 
 export default async function LoginPage() {
-  if (await getSessionUser()) redirect("/");
+  const user = await getSessionUser();
+  if (user) redirect(homeFor(user.role));
   return (
     <main className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
       <section className="hidden flex-col justify-between bg-navy-700 p-12 text-white lg:flex">
@@ -41,7 +45,11 @@ export default async function LoginPage() {
         </ol>
         <p className="text-xs text-navy-200">Research prototype · not a medical device · data: CGMacros (PhysioNet, CC BY-NC-SA 4.0)</p>
       </section>
-      <section className="flex items-center justify-center p-6">
+      <section className="relative flex items-center justify-center p-6">
+        <Link href="/" className="absolute left-6 top-6 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900">
+          <ArrowLeft className="size-4" aria-hidden />
+          About Ward
+        </Link>
         <Suspense>
           <LoginForm />
         </Suspense>

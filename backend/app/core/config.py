@@ -41,8 +41,9 @@ class Settings(BaseSettings):
     max_text_chars: int = 2000
     working_memory_ttl_seconds: int = 3 * 60 * 60
 
-    # brute-force protection on /auth/login
-    login_attempts_per_window: int = 10
+    # brute-force protection on /auth/login: failed attempts per account and per client address
+    login_failures_per_account: int = 10
+    login_failures_per_client: int = 50
     login_window_seconds: int = 300
 
     @model_validator(mode="after")

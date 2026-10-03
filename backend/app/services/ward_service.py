@@ -23,7 +23,7 @@ from ward.memory import LongTermMemory  # noqa: E402
 from ward.pipeline import WardPipeline, load_scenarios, record_feedback  # noqa: E402
 
 from ..core.config import Settings  # noqa: E402
-from .serialize import display_name, jsonable, result_payload  # noqa: E402
+from .serialize import display_name, jsonable, result_payload, stored_rows  # noqa: E402
 from .working_memory import WorkingMemoryStore  # noqa: E402
 
 log = logging.getLogger("ward.service")
@@ -87,7 +87,13 @@ class WardService:
         return jsonable({**self.persona.to_dict(), "recording": {"start": self.replay.start, "end": self.replay.end}})
 
     def scenario_list(self) -> list[dict]:
-        return jsonable([{**{k: s.get(k) for k in ("id", "title", "analysis_time", "meal_time", "text", "sleep_hours")},
+        # scenarios.json is hand-written ("2022-04-07 12:36"); the API returns ISO 8601 like /meals,
+        # so the client can match a scenario's meal against the meal list
+        def ts(value):
+            return pd.Timestamp(value) if value else None
+
+        return jsonable([{**{k: s.get(k) for k in ("id", "title", "text", "sleep_hours")},
+                          "analysis_time": ts(s.get("analysis_time")), "meal_time": ts(s.get("meal_time")),
                           "photo": display_name(s.get("photo")), "voice": bool(s.get("voice")),
                           "suggested_feedback": s.get("feedback")} for s in self.scenarios.values()])
 
@@ -205,9 +211,10 @@ class WardService:
                 "counts": self.ltm.counts(pid),
                 "preferences": self.ltm.preferences(pid),
                 "action_feedback": self.ltm.action_feedback(pid),
-                "meals": meals,
-                "recommendations": self.ltm.table("recommendations", limit=10, user_id=pid).drop(columns=["user_id"]),
-                "feedback": self.ltm.table("feedback", limit=10, user_id=pid).drop(columns=["user_id"]),
+                "meals": stored_rows(meals),
+                "recommendations": stored_rows(
+                    self.ltm.table("recommendations", limit=10, user_id=pid).drop(columns=["user_id"])),
+                "feedback": stored_rows(self.ltm.table("feedback", limit=10, user_id=pid).drop(columns=["user_id"])),
             },
         })
 

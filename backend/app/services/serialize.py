@@ -1,6 +1,7 @@
 """Turn an engine WardResult into a JSON payload for the web client."""
 from __future__ import annotations
 
+import json
 import math
 from datetime import date, datetime
 from pathlib import Path
@@ -41,6 +42,20 @@ def jsonable(obj):
     if obj is pd.NA or obj is pd.NaT:
         return None
     return str(obj)
+
+
+# long-term memory keeps lists as JSON text; the API returns them as arrays
+_JSON_TEXT_COLUMNS = ("foods", "rules", "barriers")
+
+
+def stored_rows(table: pd.DataFrame) -> list[dict]:
+    """Rows of a long-term memory table with its JSON text columns decoded."""
+    rows = table.to_dict("records")
+    for row in rows:
+        for column in _JSON_TEXT_COLUMNS:
+            if isinstance(row.get(column), str):
+                row[column] = json.loads(row[column])
+    return jsonable(rows)
 
 
 def display_name(path_value: str | None) -> str | None:

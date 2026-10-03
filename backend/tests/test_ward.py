@@ -16,8 +16,14 @@ def _jpeg() -> bytes:
 def test_reference_data(client):
     login(client, PATIENT)
     assert client.get("/api/persona").json()["hba1c"] == 6.9
-    assert [s["id"] for s in client.get("/api/scenarios").json()] == ["E1", "E2", "E3", "E4", "E5"]
-    assert len(client.get("/api/meals").json()) == 30
+    scenarios = client.get("/api/scenarios").json()
+    meals = client.get("/api/meals").json()
+    assert [s["id"] for s in scenarios] == ["E1", "E2", "E3", "E4", "E5"]
+    assert len(meals) == 30
+    # same ISO format as the meal list, so the dashboard can preselect the scenario's meal
+    meal_times = {m["time"] for m in meals}
+    assert all(s["meal_time"] in meal_times for s in scenarios if s["meal_time"])
+    assert scenarios[0]["analysis_time"] == "2022-04-03T13:45:00"
     window = client.get("/api/glucose", params={"end": "2022-04-03T13:45:00", "hours": 6}).json()
     assert window["points"] and window["points"][-1]["t"] <= "2022-04-03T13:45:00"
     assert any(m["meal_type"] == "lunch" for m in window["meals"])
@@ -37,6 +43,12 @@ def test_memory_changes_the_advice(client):
     memory = client.get("/api/memory").json()
     assert memory["long_term"]["preferences"] == {"barrier:walking": "after lunch at work"}
     assert memory["working"]["expires_in_seconds"] > 0
+    # list columns are stored as JSON text but must reach the client as arrays
+    lt = memory["long_term"]
+    assert all(isinstance(m["foods"], list) for m in lt["meals"])
+    assert any("burrito" in m["foods"] for m in lt["meals"])
+    assert all(isinstance(r["rules"], list) for r in lt["recommendations"])
+    assert "walking" in lt["feedback"][0]["barriers"]
     runs = client.get("/api/ward/runs").json()
     assert [r["scenario_id"] for r in runs] == ["E3", "E2", "E1"]
     assert runs[-1]["status"] == "dismissed"

@@ -27,7 +27,8 @@ def settings_env(tmp_path, monkeypatch):
         "WARD_UPLOADS_DIR": str(tmp_path / "uploads"),
         "WARD_DEMO_PATIENT_PASSWORD": PATIENT[1],
         "WARD_DEMO_CLINICIAN_PASSWORD": CLINICIAN[1],
-        "WARD_LOGIN_ATTEMPTS_PER_WINDOW": "5",
+        "WARD_LOGIN_FAILURES_PER_ACCOUNT": "5",
+        "WARD_LOGIN_FAILURES_PER_CLIENT": "8",
     }
     for k, v in env.items():
         monkeypatch.setenv(k, v)

@@ -23,10 +23,28 @@ def test_wrong_password_is_rejected(client):
     assert client.get("/api/auth/me").status_code == 401
 
 
-def test_login_is_rate_limited(client):
+def _fail(client, username: str) -> int:
+    return client.post("/api/auth/login", json={"username": username, "password": "wrong"}).status_code
+
+
+def test_failed_logins_lock_the_account(client):
     for _ in range(5):
-        assert client.post("/api/auth/login", json={"username": "patient", "password": "x"}).status_code == 401
+        assert _fail(client, "patient") == 401
+    # locked for the rest of the window, even with the right password; other accounts still work
     assert client.post("/api/auth/login", json={"username": "patient", "password": PATIENT[1]}).status_code == 429
+    login(client, CLINICIAN)
+
+
+def test_failed_logins_are_limited_per_client(client):
+    # guessing across many accounts from one address
+    for i in range(8):
+        assert _fail(client, f"user{i}") == 401
+    assert client.post("/api/auth/login", json={"username": "clinician", "password": CLINICIAN[1]}).status_code == 429
+
+
+def test_successful_logins_are_not_limited(client):
+    for _ in range(12):
+        login(client, PATIENT)
 
 
 def test_endpoints_require_a_session(client):

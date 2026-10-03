@@ -17,12 +17,20 @@ _DUMMY_HASH = hash_password("timing-equaliser")  # compare against something whe
 
 @router.post("/login", response_model=UserOut)
 def login(body: LoginIn, request: Request, response: Response, db: DB, settings: SettingsDep, redis: RedisDep):
-    ip = request.client.host if request.client else "unknown"
-    if not rate_limit.allow(redis, f"login:{ip}", settings.login_attempts_per_window, settings.login_window_seconds):
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many sign-in attempts. Try again in a few minutes.")
-    user = db.scalar(select(User).where(User.username == body.username.strip().lower()))
+    username = body.username.strip().lower()
+    client = request.client.host if request.client else "unknown"
+    # Only failures count. The per-account limit holds even when the client address changes or is shared
+    # (behind the web proxy every browser can arrive from the same address).
+    limits = ((f"login:account:{username}", settings.login_failures_per_account),
+              (f"login:client:{client}", settings.login_failures_per_client))
+    if any(rate_limit.exceeded(redis, bucket, limit) for bucket, limit in limits):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
+                            "Too many failed sign-in attempts. Try again in a few minutes.")
+    user = db.scalar(select(User).where(User.username == username))
     valid = verify_password(body.password, user.password_hash if user else _DUMMY_HASH)
     if user is None or not valid:
+        for bucket, _ in limits:
+            rate_limit.hit(redis, bucket, settings.login_window_seconds)
         audit(db, request, None, "login_failed", target=body.username.strip()[:64])
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong username or password.")
     response.set_cookie(settings.cookie_name, create_access_token(user.id, user.role, settings), httponly=True,

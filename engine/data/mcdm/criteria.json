@@ -1,0 +1,47 @@
+[
+  {
+    "key": "relevance",
+    "label": "Context relevance",
+    "unit": "points",
+    "direction": "benefit",
+    "lower": 0,
+    "upper": 10,
+    "weight": 0.3
+  },
+  {
+    "key": "preference",
+    "label": "Preference fit",
+    "unit": "points",
+    "direction": "benefit",
+    "lower": 0,
+    "upper": 10,
+    "weight": 0.25
+  },
+  {
+    "key": "support",
+    "label": "Supporting information",
+    "unit": "points",
+    "direction": "benefit",
+    "lower": 0,
+    "upper": 10,
+    "weight": 0.2
+  },
+  {
+    "key": "time_min",
+    "label": "Additional time",
+    "unit": "minutes",
+    "direction": "cost",
+    "lower": 0,
+    "upper": 120,
+    "weight": 0.15
+  },
+  {
+    "key": "effort",
+    "label": "Practical effort",
+    "unit": "points",
+    "direction": "cost",
+    "lower": 0,
+    "upper": 10,
+    "weight": 0.1
+  }
+]

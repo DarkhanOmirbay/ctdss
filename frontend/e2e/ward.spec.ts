@@ -85,6 +85,31 @@ test.describe.serial("Ward web app", () => {
     await expect(page.getByText("sent for professional review").first()).toBeVisible();
   });
 
+  test("decision lab: WSM and TOPSIS rank Ward's actions (Assignment 4)", async ({ page }) => {
+    await signIn(page, "patient", PATIENT_PASSWORD);
+    await page.getByRole("link", { name: "Decision Lab" }).click();
+    await expect(page.getByTestId("winner-wsm")).toHaveText("Alternative meal");
+    await expect(page.getByTestId("winner-topsis")).toHaveText("Water alternative");
+    await expect(page.getByTestId("same-winner")).toContainText("No");
+
+    await page.getByLabel("Preset").selectOption("Relevance-focused");
+    await expect(page.getByTestId("winner-wsm")).toHaveText("Post-meal walk");
+    await expect(page.getByTestId("winner-topsis")).toHaveText("Post-meal walk");
+
+    // invalid weights are reported, never ranked; normalising them is an explicit step
+    await page.getByLabel("Practical effort", { exact: true }).fill("0.5");
+    await expect(page.getByText("The inputs are not valid, so nothing was ranked.")).toBeVisible();
+    await expect(page.getByTestId("winner-wsm")).toHaveCount(0);
+    await page.getByRole("button", { name: "Normalize entered weights" }).click();
+    await expect(page.getByTestId("winner-wsm")).toBeVisible();
+
+    // the situation derived from Ward's latest analysis (E4, a safety alert) blocks the ranking
+    const situation = page.getByLabel("Situation");
+    await situation.selectOption({ label: (await situation.locator("option").first().textContent())! });
+    await expect(situation.locator("option").first()).toContainText("From your latest analysis · E4");
+    await expect(page.getByText(/Ranking blocked/)).toBeVisible();
+  });
+
   test("clinician: reviews the escalation and downloads the PDF", async ({ page }) => {
     await signIn(page, "clinician", CLINICIAN_PASSWORD);
     await expect(page).toHaveURL(/\/clinician/);

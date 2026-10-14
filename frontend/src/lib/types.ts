@@ -306,3 +306,86 @@ export interface Health {
   models: string;
   version: string;
 }
+
+// --- Assignment 4: Decision Lab (multi-criteria decision support) ---------------------------------------------
+
+export interface DecisionCriterion {
+  key: string;
+  label: string;
+  unit: string;
+  direction: "benefit" | "cost";
+  lower: number;
+  upper: number;
+  weight: number;
+}
+
+export type DecisionAlternative = { alternative_id: string; action_id: string; label: string } & Record<string, string | number>;
+
+export type DecisionStatus = "routine_eligible" | "safety_alert" | "confirmation_required" | "insufficient_data" | "no_action";
+
+export interface DecisionScenario {
+  id: string;
+  title: string;
+  status: DecisionStatus;
+  rationale?: string;
+  evidence?: string[];
+  walking_feasible: boolean;
+  alternative_available: boolean;
+  meal_order_applicable: boolean;
+  starch_present: boolean;
+  sugary_drink_present: boolean;
+  water_available: boolean;
+  prohibited_actions: string[];
+  max_time_min: number | null;
+}
+
+export interface DecisionSetup {
+  policy_version: string;
+  alternatives: DecisionAlternative[];
+  criteria: DecisionCriterion[];
+  scenarios: DecisionScenario[];
+  presets: Record<string, Record<string, number>>;
+  statuses: DecisionStatus[];
+  eligibility_fields: Record<string, string>;
+}
+
+export interface DecisionContext {
+  scenario: DecisionScenario | null;
+  run: { id: number; scenario_id: string; decision: Decision; analysis_time: string } | null;
+}
+
+/** A pandas DataFrame as serialised by the engine (index, columns, row-major data). */
+export interface Frame {
+  index: string[];
+  columns: string[];
+  data: (number | string | null)[][];
+}
+
+export interface Ranking {
+  ranks: Record<string, number>;
+  order: string[];
+  groups: string[][];
+  winners: string[];
+}
+
+export interface DecisionBody {
+  alternatives: { alternative_id: string; values: Record<string, number | null> }[];
+  weights: Record<string, number | null>;
+  scenario: Omit<DecisionScenario, "rationale" | "evidence">;
+}
+
+export interface DecisionResult {
+  policy_version: string;
+  status: "ranked" | "single" | "blocked" | "empty";
+  notices: string[];
+  eligibility: { status: DecisionStatus; eligible_ids: string[]; excluded: Frame };
+  inputs: { weights: Record<string, number> };
+  X?: Frame;
+  U?: Frame;
+  Q?: Frame;
+  ranges?: Frame;
+  topsis?: { norms: Record<string, number>; R: Frame; V: Frame; ideals: Frame; distances: Frame; notices: string[] };
+  wsm_ranking?: Ranking;
+  topsis_ranking?: Ranking;
+  comparison?: Frame;
+}

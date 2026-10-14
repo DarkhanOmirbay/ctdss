@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Activity, Brain, History, LayoutDashboard, LogOut, ScrollText, Stethoscope } from "lucide-react";
+import { Activity, Brain, History, LayoutDashboard, LogOut, Scale, ScrollText, Stethoscope } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -17,10 +17,12 @@ const NAV = {
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/history", label: "History", icon: History },
     { href: "/memory", label: "Memory", icon: Brain },
+    { href: "/decision", label: "Decision Lab", icon: Scale },
   ],
   clinician: [
     { href: "/clinician", label: "Escalations", icon: Stethoscope },
     { href: "/clinician/audit", label: "Audit trail", icon: ScrollText },
+    { href: "/decision", label: "Decision Lab", icon: Scale },
   ],
 } as const;
 

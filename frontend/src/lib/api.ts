@@ -2,6 +2,10 @@
 // rewrites them to the FastAPI service, so the httpOnly session cookie is sent automatically.
 import type {
   AuditEntry,
+  DecisionBody,
+  DecisionContext,
+  DecisionResult,
+  DecisionSetup,
   EscalationDetail,
   EscalationSummary,
   FeedbackResponse,
@@ -21,25 +25,31 @@ export class ApiError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    /** Itemised problems, e.g. one per invalid cell of the decision matrix. */
+    public readonly errors: string[] = [],
   ) {
     super(message);
     this.name = "ApiError";
   }
 }
 
-type Detail = string | { msg?: string }[] | undefined;
+type Detail = string | { msg?: string }[] | { message?: string; errors?: string[] } | undefined;
 
 function describe(detail: Detail, status: number): string {
   if (typeof detail === "string") return detail;
   if (Array.isArray(detail) && detail.length) return detail.map((d) => d.msg ?? "Invalid input").join("; ");
+  if (detail && !Array.isArray(detail) && detail.message) return detail.message;
   return status >= 500 ? "The server had a problem. Please try again." : `Request failed (${status}).`;
 }
+
+const itemised = (detail: Detail): string[] =>
+  detail && typeof detail === "object" && !Array.isArray(detail) && Array.isArray(detail.errors) ? detail.errors : [];
 
 async function parse<T>(res: Response): Promise<T> {
   if (res.status === 204) return undefined as T;
   const isJson = res.headers.get("content-type")?.includes("application/json");
   const body = isJson ? await res.json().catch(() => null) : null;
-  if (!res.ok) throw new ApiError(res.status, describe(body?.detail as Detail, res.status));
+  if (!res.ok) throw new ApiError(res.status, describe(body?.detail as Detail, res.status), itemised(body?.detail as Detail));
   return body as T;
 }
 
@@ -86,6 +96,19 @@ export const api = {
   escalation: (id: number | string, signal?: AbortSignal) => request<EscalationDetail>(`/api/clinician/escalations/${id}`, { signal }),
   reviewEscalation: (id: number) => request<EscalationSummary>(`/api/clinician/escalations/${id}/review`, { method: "POST" }),
   audit: (signal?: AbortSignal) => request<AuditEntry[]>("/api/clinician/audit?limit=100", { signal }),
+
+  decisionSetup: (signal?: AbortSignal) => request<DecisionSetup>("/api/decision/setup", { signal }),
+  decisionContext: (signal?: AbortSignal) => request<DecisionContext>("/api/decision/context", { signal }),
+  analyzeDecision: (body: DecisionBody, signal?: AbortSignal) =>
+    request<DecisionResult>("/api/decision/analyze", { ...json("POST", body), signal }),
+  normalizeWeights: (weights: Record<string, number | null>) =>
+    request<{ weights: Record<string, number> }>("/api/decision/normalize-weights", json("POST", { weights })),
+  /** The current calculation as a file (CSV or full-precision JSON), computed by the server. */
+  exportDecision: async (body: DecisionBody, format: "csv" | "json"): Promise<Blob> => {
+    const res = await fetch(`/api/decision/export?format=${format}`, { credentials: "same-origin", ...json("POST", body) });
+    if (!res.ok) await parse(res);
+    return res.blob();
+  },
 };
 
 export const photoUrl = (name: string) => `/api/photos/${encodeURIComponent(name)}`;

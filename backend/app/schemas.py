@@ -78,3 +78,35 @@ class AuditEntry(BaseModel):
     action: str
     target: str | None
     detail: dict | None
+
+
+# --- Assignment 4: multi-criteria decision support -------------------------------------------------------------
+
+class DecisionScenarioIn(BaseModel):
+    """Decision context; the engine's eligibility contract validates the values."""
+    id: str = Field(min_length=1, max_length=32)
+    title: str = Field(min_length=1, max_length=200)
+    status: str = Field(min_length=1, max_length=40)
+    walking_feasible: bool
+    alternative_available: bool
+    meal_order_applicable: bool
+    starch_present: bool
+    sugary_drink_present: bool
+    water_available: bool
+    prohibited_actions: list[str] = Field(default_factory=list, max_length=10)
+    max_time_min: float | None = Field(default=None, ge=0, le=10_000)
+
+
+class DecisionAlternativeIn(BaseModel):
+    alternative_id: str = Field(min_length=1, max_length=8)
+    values: dict[str, float | None] = Field(max_length=10)  # criterion key → value (null = missing)
+
+
+class DecisionIn(BaseModel):
+    alternatives: list[DecisionAlternativeIn] = Field(min_length=1, max_length=10)
+    weights: dict[str, float | None] = Field(max_length=10)
+    scenario: DecisionScenarioIn
+
+
+class WeightsIn(BaseModel):
+    weights: dict[str, float | None] = Field(max_length=10)

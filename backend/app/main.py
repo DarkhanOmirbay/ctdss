@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from redis import Redis
 from sqlalchemy.orm import sessionmaker
 
-from .api.routes import auth, clinician, data, health, memory, recommendations, ward
+from .api.routes import auth, clinician, data, decision, health, memory, recommendations, ward
 from .core.config import get_settings
 from .db.session import Base, make_engine
 from .services.seed import seed_demo_users
@@ -68,7 +68,7 @@ def create_app(redis_factory: Callable[[str], Redis] | None = None) -> FastAPI:
         return JSONResponse({"detail": "Something went wrong on our side. Please try again."}, status_code=500)
 
     for router in (health.router, auth.router, data.router, ward.router, recommendations.router,
-                   memory.router, clinician.router):
+                   memory.router, clinician.router, decision.router):
         app.include_router(router, prefix="/api")
     return app
 

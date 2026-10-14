@@ -27,7 +27,7 @@ uv pip install -r requirements-ml.txt                       # optional: photo + 
 
 python run_demo.py                                          # five scenarios end to end in the terminal
 jupyter notebook notebooks/Ward_Assignment3_Demo.ipynb      # module-by-module walkthrough (already executed)
-python -m pytest -q                                         # reproducibility checks (7 tests, ~2 s)
+python -m pytest -q                                         # engine tests: Assignment 3 + Assignment 4 (59 tests, ~2 s)
 ```
 
 `python run_demo.py --no-models` skips the photo and voice models. Every run of `run_demo.py` and of the notebook
@@ -72,14 +72,17 @@ engine/
 │   ├── memory.py       short-term and long-term memory, privacy
 │   ├── knowledge.py    knowledge graph, rules, inference, action ranking
 │   ├── pipeline.py     integration and output (messages, clinician summary)
-│   └── viz.py          figures
+│   ├── viz.py          figures
+│   └── mcdm/           Assignment 4: validation, eligibility, WSM, TOPSIS, ranking, exports,
+│                       context.py (decision context derived from a Ward analysis)
 ├── data/
 │   ├── cgmacros/       CGMacros-036.csv, bio_036.csv, photos/ (resized to 768 px)
-│   └── demo_inputs/    scenarios.json, voice note (.wav) + transcript
+│   ├── demo_inputs/    scenarios.json, voice note (.wav) + transcript
+│   └── mcdm/           Assignment 4 decision matrix, criteria and example situations
 ├── notebooks/Ward_Assignment3_Demo.ipynb
 ├── outputs/            ward_memory.db, clinician_summary_E4.pdf, knowledge_graph_E3.png (generated, git-ignored)
 ├── run_demo.py         command-line demo
-└── tests/test_ward.py
+└── tests/            test_ward.py (Assignment 3), test_mcdm_*.py (Assignment 4)
 ```
 
 ## Data and models

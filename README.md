@@ -7,7 +7,7 @@ through one explainable cycle:
 **Input → Perception → Attention → Memory → Knowledge Representation → Output**
 
 It is the working implementation of the architecture analysed in Assignments 2–3 of *Cognitive Technologies and
-Decision Support Systems* (Darkhan Omirbay, Yerzen Arman, Beknur Yerzhanov). Research prototype — not a medical device.
+Decision Support Systems*, extended in Assignment 4 with a multi-criteria **Decision Lab** (WSM and TOPSIS) (Darkhan Omirbay, Yerzen Arman, Beknur Yerzhanov). Research prototype — not a medical device.
 
 ```mermaid
 flowchart LR
@@ -60,13 +60,36 @@ Ports in use? Set `WARD_WEB_PORT`, `WARD_API_PORT` or `WARD_DB_PORT` in `.env`.
 
 Also try **Live replay** (the clock advances 5 minutes per tick), your own meal photo, or a recorded voice note.
 
+## Assignment 4 — Decision Lab
+
+**Decision Lab** (in the menu, any signed-in user) is the multi-criteria DSS of Assignment 4. It ranks Ward's five
+routine coaching actions (post-meal walk, alternative meal, meal order, smaller starch portion, water instead of a
+sugary drink) on five criteria — context relevance ↑, preference fit ↑, supporting information ↑, additional time ↓,
+practical effort ↓ — with the **Weighted Sum Model** and **TOPSIS**.
+
+- Edit the matrix and the weights (presets: Baseline, Time-focused, Relevance-focused); every change is validated and
+  recalculated by the Python engine (`engine/ward/mcdm`). Invalid inputs are reported per cell and nothing is ranked.
+- Constraints remove actions *before* normalisation: walking feasibility, availability, explicit prohibitions, a time
+  limit, and the upstream status — only a routine (coaching) situation may be ranked.
+- **Link to Ward:** the situation “From your latest analysis” is derived from the patient's latest run. Ward's decision
+  sets the status (a safety alert blocks the ranking), the stored barrier rules out the walk, and the perceived foods,
+  expanded through the knowledge graph, decide whether a starch, a sugary drink or an alternative meal is present.
+- Results: both rankings side by side, whether the winner is the same and why the methods differ, bar charts of
+  both scores, a heatmap of the normalised matrix, every intermediate matrix, and CSV/JSON export.
+
+Baseline: WSM picks the **alternative meal** (0.724), TOPSIS picks **water instead of a sugary drink** (0.691).
+Time-focused weights make both pick water; relevance-focused weights make both pick the walk. The ratings are
+illustrative teaching values, not measured health effects.
+
 ## Repository
 
 ```
 engine/     cognitive engine (Python): perception, attention, memory, knowledge, pipeline,
+            mcdm/ (Assignment 4: WSM, TOPSIS, eligibility, link to Ward's decisions),
             CGMacros participant 36 data, executed Jupyter notebook, CLI demo, tests
-backend/    FastAPI service: auth, uploads, runs, memory, clinician API, Alembic migrations, tests
-frontend/   Next.js app: landing page, dashboard, result explanation, memory, clinician views, Playwright e2e
+backend/    FastAPI service: auth, uploads, runs, memory, clinician and decision APIs, Alembic migrations, tests
+frontend/   Next.js app: landing page, dashboard, result explanation, memory, Decision Lab, clinician views,
+            Playwright e2e
 docker-compose.yml, .env.example
 ```
 

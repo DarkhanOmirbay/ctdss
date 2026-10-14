@@ -5,7 +5,10 @@ import type { ReactNode } from "react";
 
 import { Badge, buttonClasses } from "@/components/ui";
 
-import { METHODS, MODULES, type Model, NEURAL_MODELS, REQUIREMENTS, SCENARIOS, WEIGHTS } from "./content";
+import {
+  A4_CRITERIA, A4_FORMALISATION, A4_MATRIX, A4_PIPELINE, METHODS, MODULES, type Model, NEURAL_MODELS, REQUIREMENTS, SCENARIOS,
+  WEIGHTS,
+} from "./content";
 
 export interface CallToAction {
   href: string;
@@ -15,7 +18,8 @@ export interface CallToAction {
 const SECTIONS = [
   ["how-it-works", "How it works"],
   ["models", "Models"],
-  ["assignment", "Assignment"],
+  ["assignment", "Assignment 3"],
+  ["decision", "Assignment 4"],
   ["demo", "Demo"],
   ["stack", "Stack"],
   ["data", "Data & team"],
@@ -30,6 +34,7 @@ export function Landing({ cta }: { cta: CallToAction }) {
         <HowItWorks />
         <Models />
         <Assignment />
+        <DecisionSupport />
         <Demo cta={cta} />
         <Stack />
         <DataAndTeam />
@@ -131,7 +136,7 @@ function Hero({ cta }: { cta: CallToAction }) {
         <div>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-navy-200">
             <span className="rounded-full bg-white/10 px-3 py-1 font-semibold text-white ring-1 ring-inset ring-white/20">
-              Practical Assignment 3
+              Practical Assignments 3 and 4
             </span>
             Cognitive Technologies and Decision Support Systems
           </p>
@@ -358,6 +363,127 @@ function Assignment() {
             </ul>
           </article>
         ))}
+      </div>
+    </Section>
+  );
+}
+
+function DecisionSupport() {
+  const benefit = (t: string) => (t === "benefit" ? "↑ benefit" : "↓ cost");
+  return (
+    <Section id="decision" kicker="Practical Assignment 4" title="A multi-criteria DSS: which routine action fits best?"
+      lead="Once Ward has decided that coaching is appropriate, several actions could help. The Decision Lab ranks them with two methods, the Weighted Sum Model and TOPSIS, and Ward's own analysis sets which actions are even allowed.">
+      <div className="grid gap-5 lg:grid-cols-[1fr_1.3fr]">
+        <div className="rounded-2xl border border-slate-200 p-6">
+          <h3 className="font-semibold text-slate-900">Task 4.1 · The decision, formalised</h3>
+          <dl className="mt-3 space-y-3 text-sm">
+            {A4_FORMALISATION.map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-slate-500">{k}</dt>
+                <dd className="text-slate-800">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 p-6">
+          <h3 className="font-semibold text-slate-900">Decision matrix and weights</h3>
+          <table className="mt-3 w-full text-sm">
+            <thead className="text-left text-xs text-slate-500">
+              <tr>
+                <th className="py-2 pr-2 font-medium">Alternative</th>
+                {A4_CRITERIA.map((c) => (
+                  <th key={c.label} className="px-1 py-2 text-right font-medium">
+                    <span className="block text-slate-700">{c.label}</span>
+                    {benefit(c.type)} · {c.unit}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 tabular-nums">
+              {A4_MATRIX.map((a) => (
+                <tr key={a.id}>
+                  <td className="py-2 pr-2">
+                    <span className="font-medium text-slate-900">{a.id} · {a.label}</span>
+                    <span className="block text-xs text-slate-500">{a.consequence}</span>
+                  </td>
+                  {a.values.map((v, i) => <td key={i} className="px-1 py-2 text-right">{v}</td>)}
+                </tr>
+              ))}
+              <tr className="font-semibold text-slate-900">
+                <td className="py-2 pr-2">Weight (sum = 1)</td>
+                {A4_CRITERIA.map((c) => <td key={c.label} className="px-1 py-2 text-right">{c.weight.toFixed(2)}</td>)}
+              </tr>
+            </tbody>
+          </table>
+          <p className="mt-3 text-xs text-slate-500">Ratings are illustrative teaching values, not measured health effects.</p>
+        </div>
+      </div>
+
+      <article className="mt-8 overflow-hidden rounded-2xl border border-slate-200">
+        <header className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-slate-50 px-6 py-3">
+          <span className="size-3 rounded-full bg-module-knowledge" aria-hidden />
+          <h3 className="font-semibold text-slate-900">Task 4.2 · Input → Normalisation → WSM → TOPSIS → Ranking → Visualisation</h3>
+        </header>
+        <ul className="divide-y divide-slate-100">
+          {A4_PIPELINE.map((r) => (
+            <li key={r.brief} className="grid gap-1 px-6 py-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-8">
+              <p className="flex gap-2 text-sm font-medium text-slate-900">
+                <CircleCheck className="mt-0.5 size-4 shrink-0 text-module-output" aria-label="met" />
+                {r.brief}
+              </p>
+              <p className="pl-6 text-sm leading-relaxed text-slate-600 md:pl-0">
+                {r.how}
+                {r.where && (
+                  <>
+                    {" "}
+                    <Link href={r.where.href} className="inline-flex items-center gap-0.5 font-medium text-navy-600 hover:text-navy-700">
+                      {r.where.label}
+                      <ArrowRight className="size-3.5" aria-hidden />
+                    </Link>
+                  </>
+                )}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <div className="mt-8 grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 p-6">
+          <h3 className="font-semibold text-slate-900">Baseline result: the methods disagree</h3>
+          <table className="mt-3 w-full text-sm">
+            <thead className="text-left text-xs text-slate-500">
+              <tr>
+                <th className="py-2 font-medium">Alternative</th>
+                <th className="py-2 text-right font-medium">WSM score</th>
+                <th className="py-2 text-right font-medium">WSM rank</th>
+                <th className="py-2 text-right font-medium">TOPSIS score</th>
+                <th className="py-2 text-right font-medium">TOPSIS rank</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 tabular-nums">
+              {A4_MATRIX.map((a) => (
+                <tr key={a.id}>
+                  <td className="py-2 font-medium text-slate-900">{a.id} · {a.label}</td>
+                  <td className="py-2 text-right">{a.wsm.toFixed(3)}</td>
+                  <td className={clsx("py-2 text-right", a.wsmRank === 1 && "font-semibold text-module-output")}>{a.wsmRank}</td>
+                  <td className="py-2 text-right">{a.topsis.toFixed(3)}</td>
+                  <td className={clsx("py-2 text-right", a.topsisRank === 1 && "font-semibold text-module-output")}>{a.topsisRank}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="space-y-4 rounded-2xl border border-slate-200 p-6 text-sm leading-relaxed text-slate-700">
+          <p><span className="font-semibold text-slate-900">Same winner? No.</span> WSM picks the alternative meal (A2); TOPSIS picks water instead of a sugary drink (A5).</p>
+          <p><span className="font-semibold text-slate-900">Why?</span> WSM stretches each criterion to its observed range, so A2&apos;s top preference and support count fully. TOPSIS keeps the relative spread and measures distance to the ideal option, and A5&apos;s minimal time and effort put it closest.</p>
+          <p><span className="font-semibold text-slate-900">Sensitivity.</span> Time-focused weights make both methods pick A5; relevance-focused weights make both pick the walk (A1).</p>
+          <p><span className="font-semibold text-slate-900">Link to Ward.</span> A situation can come from Ward&apos;s latest analysis. After E3, the stored “at work” barrier removes the walk and the missing drink removes A5. After E4, the safety alert blocks the ranking entirely.</p>
+          <Link href="/decision" className={buttonClasses("primary", "md")}>
+            Open the Decision Lab
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
       </div>
     </Section>
   );

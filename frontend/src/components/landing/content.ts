@@ -233,3 +233,41 @@ export const SCENARIOS: { id: string; title: string; input: string; result: stri
   { id: "E4", title: "Night-time low confirmed by both sensors", input: "Both sensors below 70 mg/dL, “sweaty and shaky”", result: "Safety message, coaching paused, escalation with a PDF summary for a clinician.", tone: "red" },
   { id: "E5", title: "Primary sensor offline: unverified low reading", input: "Dexcom offline, backup sensor reads 59 mg/dL", result: "Cannot confirm a low, so it asks for a fingerstick check.", tone: "amber" },
 ];
+
+// --- Assignment 4: multi-criteria DSS (Decision Lab). Values match engine/data/mcdm and the engine's results. ---
+
+export const A4_FORMALISATION: [string, string][] = [
+  ["Decision", "Which routine coaching action to suggest after a high-carbohydrate meal"],
+  ["Decision maker", "The user; Ward ranks the options and the final choice stays with the person"],
+  ["Goal", "Balance context relevance, preference fit and supporting information against extra time and effort"],
+  ["Problem type", "Semi-structured: people supply context, ratings and preferences; algorithms compute the ranks"],
+  ["DSS type", "Model-driven (WSM and TOPSIS), with knowledge-driven eligibility checks from Ward"],
+  ["Constraints", "Only a routine (coaching) situation is ranked. Infeasible, unavailable or ruled-out actions and an optional time limit remove options before normalisation"],
+];
+
+export const A4_CRITERIA: { label: string; type: "benefit" | "cost"; unit: string; weight: number }[] = [
+  { label: "Context relevance", type: "benefit", unit: "points 0–10", weight: 0.3 },
+  { label: "Preference fit", type: "benefit", unit: "points 0–10", weight: 0.25 },
+  { label: "Supporting information", type: "benefit", unit: "points 0–10", weight: 0.2 },
+  { label: "Additional time", type: "cost", unit: "minutes", weight: 0.15 },
+  { label: "Practical effort", type: "cost", unit: "points 0–10", weight: 0.1 },
+];
+
+export const A4_MATRIX: { id: string; label: string; values: number[]; consequence: string; wsm: number; wsmRank: number; topsis: number; topsisRank: number }[] = [
+  { id: "A1", label: "Post-meal walk", values: [9, 6, 7, 15, 6], consequence: "uses time and needs mobility", wsm: 0.4958, wsmRank: 3, topsis: 0.3093, topsisRank: 5 },
+  { id: "A2", label: "Alternative meal", values: [8, 9, 8, 10, 5], consequence: "needs ingredients or preparation", wsm: 0.7236, wsmRank: 1, topsis: 0.514, topsisRank: 4 },
+  { id: "A3", label: "Meal order", values: [7, 7, 5, 2, 2], consequence: "needs separable components", wsm: 0.4443, wsmRank: 5, topsis: 0.6543, topsisRank: 2 },
+  { id: "A4", label: "Starch portion", values: [8, 5, 6, 1, 4], consequence: "may reduce satisfaction", wsm: 0.4567, wsmRank: 4, topsis: 0.6126, topsisRank: 3 },
+  { id: "A5", label: "Water instead of a sugary drink", values: [6, 8, 6, 1, 1], consequence: "needs a planned sugary drink", wsm: 0.5042, wsmRank: 2, topsis: 0.6907, topsisRank: 1 },
+];
+
+export const A4_PIPELINE: Requirement[] = [
+  { brief: "Input: alternatives, criteria, values, benefit/cost, weights (pandas)", how: "The matrix, criteria metadata and weights are pandas DataFrames, all editable in the Decision Lab.", where: { label: "Decision Lab", href: "/decision" } },
+  { brief: "Data validation", how: "Missing or non-numeric values, out-of-range values, unknown or missing criteria and weights that don't sum to 1 are reported per cell; nothing is imputed or silently repaired." },
+  { brief: "Normalisation (benefit vs cost), shown separately", how: "Min–max for WSM: (x−min)/(max−min) for benefits, (max−x)/(max−min) for costs. Vector normalisation for TOPSIS. Both matrices are shown." },
+  { brief: "Weighted Sum Model and its ranking", how: "Weighted utilities summed per alternative, then ranked with competition ties (1, 1, 3)." },
+  { brief: "TOPSIS in 7 steps", how: "Normalise, weight, ideal best, ideal worst, distances D+ and D−, closeness C = D−/(D+ + D−), ranking. Every step is a table in the app." },
+  { brief: "Compare the methods", how: "Side-by-side ranks with the rank difference, whether the winner is the same, and why the methods can disagree." },
+  { brief: "At least 2 visualisations", how: "Bar charts of WSM and TOPSIS scores and a heatmap of the normalised matrix." },
+  { brief: "Interface: change the weights and recalculate", how: "Every edit recalculates on the server, with weight presets, explicit weight normalisation, constraints and CSV/JSON export." },
+];

@@ -106,3 +106,24 @@ def write(df: pd.DataFrame, valid: pd.DataFrame, test: pd.DataFrame) -> dict:
     age_curve(df)
     (config.REPORTS / "results.json").write_text(json.dumps(out, indent=2, default=float))
     return out
+
+
+def risk_figure(cal: list[dict]) -> None:
+    c = pd.DataFrame(cal)
+    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    x = np.arange(len(c))
+    ax.bar(x - 0.18, c["predicted"] * 100, width=0.36, color=BASE, label="predicted failure rate")
+    ax.bar(x + 0.18, c["observed"] * 100, width=0.36, color=ACCENT, label="observed failure rate")
+    ax.set_xticks(x, [f"Q{i + 1}" for i in x])
+    _style(ax, "Transfer-failure risk, test seasons 2023–2024", "risk quintile (Q5 = riskiest 20 % of transfers)",
+           "transfers that failed, %")
+    ax.legend(frameon=False, fontsize=9)
+    fig.tight_layout(); fig.savefig(FIG / "risk_calibration.png", dpi=160); plt.close(fig)
+
+
+def write_risk(ev: dict) -> dict:
+    FIG.mkdir(parents=True, exist_ok=True)
+    out = {k: {kk: vv for kk, vv in v.items() if kk != "scored"} for k, v in ev.items()}
+    risk_figure(out["test"]["calibration_quintiles"])
+    (config.REPORTS / "risk_results.json").write_text(json.dumps(out, indent=2, default=float))
+    return out

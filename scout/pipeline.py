@@ -6,6 +6,7 @@ Steps run in order; with no arguments everything runs.
   snapshots write artifacts/snapshots.parquet (one row per player × snapshot year)
   models    modelling sample with the cross-fitted fair-value gap → artifacts/modelling.parquet
   evaluate  walk-forward scores for the validation and test years → reports/results.json, figures
+  risk      transfer-failure dataset and strict time-split evaluation → reports/risk_results.json
 """
 from __future__ import annotations
 
@@ -14,9 +15,9 @@ import time
 
 import pandas as pd
 
-from . import config, db, evaluate, features, onpitch, quality, report
+from . import config, db, evaluate, features, onpitch, quality, report, risk
 
-STEPS = ["data", "quality", "snapshots", "models", "evaluate"]
+STEPS = ["data", "quality", "snapshots", "models", "evaluate", "risk"]
 
 
 def run(step: str) -> None:
@@ -49,6 +50,13 @@ def run(step: str) -> None:
             print(pd.DataFrame(out[name]["topk_mean"]).to_string(index=False))
             print({k: v for k, v in out[name]["gap_hypothesis"].items() if k != "deciles"})
         print({k: v for k, v in out["test"].items() if k.startswith("bootstrap")})
+    elif step == "risk":
+        t = risk.build_transfers(db.connect(), pd.read_parquet(config.ARTIFACTS / "snapshots.parquet"))
+        t.to_parquet(config.ARTIFACTS / "transfers.parquet", index=False)
+        out = report.write_risk(risk.evaluation(t))
+        for name in ("validation", "test"):
+            print(name, {k: round(v["auc"], 4) for k, v in out[name]["metrics"].items()})
+        print(out["test"]["avoid_riskiest_20pct"])
     else:
         raise SystemExit(f"unknown step {step!r}; choose from {STEPS}")
     print(f"[{step}] done in {time.time() - t0:.1f}s")

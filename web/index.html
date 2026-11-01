@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142a27">
+  <title>Moneyball AI · Recruitment desk</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to recruitment desk</a>
+  <aside class="rail">
+    <a class="brand" href="/" aria-label="Moneyball AI home"><span class="brand-icon" aria-hidden="true">m<span>·</span></span><span>moneyball<span class="brand-ai">AI / FOOTBALL INTELLIGENCE</span></span></a>
+    <div class="rail-label">WORKSPACE</div>
+    <nav aria-label="Workspace navigation">
+      <button class="nav-button active" data-view="shortlist"><span aria-hidden="true">⌕</span> Recruitment desk <span class="nav-arrow" aria-hidden="true">↗</span></button>
+      <button class="nav-button" data-view="scenario"><span aria-hidden="true">⇄</span> Scenario lab</button>
+      <button class="nav-button" data-view="evidence"><span aria-hidden="true">▥</span> Research & evidence</button>
+    </nav>
+    <div class="rail-note"><div class="pitch-mark" aria-hidden="true"><i></i></div><p>A better shortlist.<br>A more informed decision.</p><small>Models inform the decision.<br>The sporting director makes it.</small></div>
+    <div class="rail-footer"><span class="status-dot"></span> ASSIGNMENT 05 <span>2026</span></div>
+  </aside>
+
+  <main id="main">
+    <header class="topbar"><span>Football intelligence <span class="slash">/</span> <strong id="view-label">Recruitment desk</strong></span><span class="snapshot-badge"><span class="status-dot"></span> <span id="snapshot-label">Summer 2026 snapshot</span></span></header>
+    <section class="intro"><div><p class="eyebrow">MONEYBALL 2.0 / DECISION SUPPORT</p><h1>Find the next advantage.</h1><p>Turn performance, potential and price into a defensible transfer shortlist.</p></div><span class="intro-index" aria-hidden="true">01<span>/ SCOUT</span></span></section>
+    <div id="global-status" class="status-box" role="status">Loading the recruitment workspace…</div>
+
+    <section class="club-panel" aria-labelledby="club-heading">
+      <div class="club-identity"><div class="club-monogram" id="club-monogram" aria-hidden="true">FC</div><div><label class="eyebrow" id="club-heading" for="club-select">YOUR CLUB</label><select id="club-select" aria-label="Select your club" disabled><option>Loading clubs…</option></select><p id="club-subtitle">League performance in the year before the snapshot</p></div></div>
+      <dl class="club-stats" id="club-stats"><div><dt>FORMATION</dt><dd>—</dd></div><div><dt>POINTS / GAME</dt><dd>—</dd></div><div><dt>GOALS FOR / GAME</dt><dd>—</dd></div><div><dt>GOALS AGAINST</dt><dd>—</dd></div></dl>
+    </section>
+
+    <section class="needs-section" aria-labelledby="needs-heading"><div class="section-caption"><h2 id="needs-heading">Squad priorities</h2><span>Depth, age & expiring contracts · select a line to scout</span></div><div id="needs-grid" class="needs-grid"><p class="muted">Loading squad audit…</p></div></section>
+
+    <div class="tabs" role="tablist" aria-label="Analysis views"><button id="tab-shortlist" role="tab" aria-selected="true" aria-controls="view-shortlist" data-view="shortlist" class="active">Candidate shortlist <span>01</span></button><button id="tab-scenario" role="tab" aria-selected="false" aria-controls="view-scenario" data-view="scenario" tabindex="-1">Scenario lab <span>02</span></button><button id="tab-evidence" role="tab" aria-selected="false" aria-controls="view-evidence" data-view="evidence" tabindex="-1">Research & evidence <span>03</span></button></div>
+
+    <section id="view-shortlist" class="view" role="tabpanel" aria-labelledby="tab-shortlist">
+      <div class="workspace-grid">
+        <aside class="controls panel">
+          <div class="panel-heading"><h2>Scouting brief</h2><span class="eyebrow">CONSTRAINTS FIRST</span></div>
+          <form id="scout-form">
+            <label for="line-select">Position group</label><select id="line-select" disabled></select>
+            <div class="input-grid"><div><label for="budget">Fee ceiling <span>€M / player</span></label><input id="budget" name="budget_m" type="number" min="0.2" max="500" step="0.1" value="10" required></div><div><label for="max-age">Maximum age</label><input id="max-age" name="max_age" type="number" min="17" max="34" step="1" value="26" required></div></div>
+            <label for="min-share">Minimum playing-time share <output id="share-value" for="min-share">50%</output></label><input id="min-share" name="min_share" type="range" min="0" max="100" step="5" value="50"><p class="field-note">Share of club league minutes in the preceding year. Pool also requires at least 900 minutes.</p>
+            <div class="weight-header"><h3>Decision priorities</h3><button type="button" id="reset-weights" class="text-button">Reset AHP</button></div><p class="field-note">Adjust relative importance. Values are normalized to 100% when you run the shortlist.</p><div id="weight-controls"></div><p id="weight-source" class="weight-source">Default weights from consistent AHP judgments.</p>
+            <button id="run-button" class="primary-button" type="submit" disabled>Build shortlist <span aria-hidden="true">↗</span></button>
+          </form>
+          <p class="control-footnote">Fee estimates use market value. Wages, agent fees and actual availability are outside this dataset.</p>
+        </aside>
+        <div class="results-stack">
+          <section class="panel results-panel" aria-labelledby="shortlist-heading"><div class="panel-heading"><div><p class="eyebrow">RANKED FOR YOUR BRIEF</p><h2 id="shortlist-heading">The shortlist</h2></div><button id="download-csv" class="secondary-button" disabled>Export CSV <span aria-hidden="true">↓</span></button></div><div id="shortlist-status" class="result-summary" role="status">Set your brief to explore candidates.</div><div id="filter-flow" class="filter-flow"></div><div class="table-wrap"><table class="candidate-table"><caption class="sr-only">Candidates ranked by TOPSIS closeness under the selected criteria</caption><thead><tr><th scope="col">#</th><th scope="col">PLAYER</th><th scope="col">EST. FEE</th><th scope="col">VALUE UPSIDE</th><th scope="col">MINUTES RISK</th><th scope="col">FIT SCORE</th></tr></thead><tbody id="candidates-body"><tr><td colspan="6" class="empty">Your shortlist will appear here.</td></tr></tbody></table></div><p class="table-note">TOPSIS measures closeness to the best available trade-off. A fit score is not a probability of success.</p></section>
+          <section id="candidate-detail" class="panel detail-panel" aria-labelledby="detail-heading"><div class="empty-detail"><span aria-hidden="true">↖</span><h2 id="detail-heading">Look beyond the rank.</h2><p>Select a player to inspect the evidence, the trade-offs and the alternative WSM rank.</p></div></section>
+          <section class="assumption-strip"><span aria-hidden="true">i</span><p><strong>A scouting starting point.</strong> These are historical July 2026 recommendations. Review video, medical information, wages and current availability before making a transfer decision.</p></section>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-scenario" class="view" role="tabpanel" aria-labelledby="tab-scenario" hidden>
+      <div class="section-caption"><h2>How robust is the recommendation?</h2><span>The same brief, different assumptions</span></div><div id="scenario-content"><div class="panel empty">Build a shortlist to explore the budget and weight scenarios.</div></div>
+      <section class="panel squad-detail"><div class="panel-heading"><div><p class="eyebrow">SQUAD REVIEW</p><h2>Players to review for a sale</h2></div></div><p class="panel-copy">A screening rule: age 29+, predicted value decline of at least 15%, and limited minutes or a contract ending by mid-2027. These are review candidates, not automatic sale instructions.</p><div id="sell-list"></div></section>
+      <section class="panel squad-detail"><div class="panel-heading"><div><p class="eyebrow">DEVELOPMENT REVIEW</p><h2>Players to review for a loan</h2></div></div><p class="panel-copy">Players aged 23 or younger with under 20% of the club’s league minutes. A development loan only makes sense after checking the destination’s playing-time opportunity.</p><div id="loan-list"></div></section>
+    </section>
+
+    <section id="view-evidence" class="view" role="tabpanel" aria-labelledby="tab-evidence" hidden>
+      <div class="section-caption"><h2>Show the evidence.</h2><span>Out-of-sample results · simple baselines · explicit limitations</span></div><div id="evidence-content"><div class="panel empty">Loading the research results…</div></div>
+    </section>
+    <footer class="page-footer"><span>Moneyball AI <span class="muted">/ Cognitive Technologies & Decision Support Systems</span></span><span>Data: Transfermarkt via dcaribou/transfermarkt-datasets</span></footer>
+  </main>
+</body>
+</html>

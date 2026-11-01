@@ -56,3 +56,10 @@ def test_rates_are_sane(full):
     assert s["minutes_share"].between(0, 1.0001).all()
     assert (s["ga90"] >= 0).all() and s["ga90"].max() < 3
     assert np.isclose(s["growth"], np.log10(s["value_next"] / s["value_t"]), equal_nan=True).all()
+
+
+def test_feature_only_snapshot_hides_labels_even_when_future_data_exists():
+    with duckdb.connect(str(config.DB_PATH), read_only=True) as con:
+        s = features.build_snapshot(con, YEAR, with_outcome=False)
+    assert s["growth"].isna().all()
+    assert "value_next" not in s and "value_next_date" not in s

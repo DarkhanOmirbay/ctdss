@@ -6,7 +6,10 @@ in the 365 days after the transfer date.
 Features: only what the buying club knew on the transfer date D, from the 365 days before it:
 the player's minutes, output and on-pitch goal difference, the fee and fee-to-value ratio, the
 step in league strength and club level, and how many established players the buying club already
-has in his position. The buying club's league for the coming season is known at signing.
+has in his position. Destination league is the last covered league observed before signing;
+promoted clubs with no prior covered matches have a missing league-strength feature. We do not
+infer it from matches played after the transfer. The sample is conditional on observing at least
+one destination league match in the outcome window, so coverage is a limitation of the label.
 """
 from __future__ import annotations
 
@@ -46,7 +49,7 @@ def build_transfers(con: duckdb.DuckDBPyConnection, snapshots: pd.DataFrame) -> 
                coalesce((select sum(o.minutes) from player_game_onpitch o where o.player_id = b.player_id
                   and o.club_id = b.to_club_id and o.date >= b.d and o.date < b.d + interval 365 day), 0) as minutes_after,
                (select arg_max(c.competition_id, c.date) from club_game_dates c where c.club_id = b.to_club_id
-                  and c.date >= b.d and c.date < b.d + interval 365 day) as to_league
+                  and c.date >= b.d - interval 365 day and c.date < b.d) as to_league
         from base b
     ),
     prior as (               -- the player's last 365 days before the transfer
@@ -136,9 +139,10 @@ def _derive(df: pd.DataFrame, snapshots: pd.DataFrame) -> pd.DataFrame:
     df["minutes_share_prior"] = df["minutes_prior"] / df["club_minutes_prior"]
     df["ga90_prior"] = np.where(df["minutes_prior"] > 0, df["ga_prior"] / df["minutes_prior"] * 90, np.nan)
     df["on_gd90_prior"] = np.where(df["minutes_c"] > 0, df["gd_on"] / df["minutes_c"] * 90, np.nan)
-    df["value"] = df["value_at_transfer"].fillna(df["value_before"])
+    # Prefer the dated valuation record; the transfer-table estimate has no separate as-of date.
+    df["value"] = df["value_before"]
     df["log_fee"] = np.log10(df["fee"])
-    df["fee_to_value"] = np.log10(df["fee"] / df["value"])
+    df["fee_to_value"] = np.log10(df["fee"] / df["value"].where(df["value"] > 0))
     df["from_uncovered"] = df["minutes_prior"].isna().astype(float)
     df["winter"] = df["d"].dt.month.isin([12, 1, 2]).astype(float)
     df["share_after"] = df["minutes_after"] / df["to_club_minutes"]

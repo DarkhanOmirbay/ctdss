@@ -2,7 +2,7 @@
 
 Cleaning decisions (each is reported by scout.quality):
 - only first-tier domestic leagues that have match appearances are "covered";
-- transfers dated after the last collected game are dropped (they cannot have happened yet);
+- transfers dated after the frozen collection cutoff are excluded;
 - exact duplicate rows are removed;
 - valuations of 0 are treated as missing.
 """

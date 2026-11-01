@@ -73,6 +73,7 @@ def topk_backtest(scored: pd.DataFrame, k: int = config.TOP_K) -> pd.DataFrame:
             return {"year": year, "method": method, "picks": len(picks), "outcome_known": int(g.notna().sum()),
                     "mean_change": change.mean(), "median_change": change.median(),
                     "hit_rate": (change >= config.HIT_GROWTH).mean(),
+                    "hit_rate_missing_as_miss": float((10 ** g - 1 >= config.HIT_GROWTH).sum() / len(g)) if len(g) else np.nan,
                     "mean_value_eur": picks["value_t"].mean()}
         rows.append(summarise(pool, "Whole pool (random pick)"))
         for col, label in METHODS.items():
@@ -81,7 +82,12 @@ def topk_backtest(scored: pd.DataFrame, k: int = config.TOP_K) -> pd.DataFrame:
 
 
 def bootstrap_diff(scored: pd.DataFrame, a: str, b: str, k: int = config.TOP_K, n: int = 2000, seed: int = 0):
-    """Bootstrap CI of the difference in mean realised change between two methods' top-k picks."""
+    """Exploratory row-bootstrap interval for the top-k mean-change difference.
+
+    Resampling is within each observed year and repeats the ranking. This is conditional on those
+    years and known outcomes; repeated players are not independent and there are only two test
+    years. The interval is descriptive uncertainty, not proof of future economic returns.
+    """
     rng = np.random.default_rng(seed)
     diffs = []
     years = sorted(scored["snapshot_year"].unique())

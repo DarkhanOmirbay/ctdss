@@ -33,6 +33,10 @@
     "transfers": {
       "bytes": 5809514,
       "sha256": "90326983daf7e6ac7aabdfe62b90936d9bf1dd2171e53dec75c3751eb1620a83"
+    },
+    "game_events": {
+      "bytes": 45466137,
+      "sha256": "80eb3b2a85c780b2caaf1e8850c3d16de7f8b1240b53aaf415bdc56b641d7d68"
     }
   },
   "downloaded_at": "2026-11-01T13:09:19+00:00"

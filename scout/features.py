@@ -104,6 +104,7 @@ def build_snapshot(con: duckdb.DuckDBPyConnection, year: int, with_outcome: bool
     df = _add_league_strength(df)
     if not with_outcome:
         df = df.drop(columns=["value_next", "value_next_date"])
+        df["growth"] = np.nan
     return df
 
 

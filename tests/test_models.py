@@ -46,3 +46,15 @@ def test_moneyball_is_average_of_members(df):
     m = MoneyballModel().fit(train)
     expected = np.mean([member.predict(test) for member in m.members], axis=0)
     np.testing.assert_allclose(m.predict(test), expected)
+
+
+def test_backtest_reports_missing_outcomes_instead_of_silently_counting_them_as_known():
+    toy = pd.DataFrame({"snapshot_year": [2024, 2024], "age": [20, 21], "value_t": [1e6, 1e6],
+                        "growth": [np.log10(1.5), np.nan]})
+    for col in evaluate.METHODS:
+        toy[col] = [2., 1.]
+    result = evaluate.topk_backtest(toy, k=2).set_index("method")
+    row = result.loc["Moneyball model (ridge + boosting)"]
+    assert row["picks"] == 2 and row["outcome_known"] == 1
+    assert row["hit_rate"] == 1.0
+    assert row["hit_rate_missing_as_miss"] == 0.5

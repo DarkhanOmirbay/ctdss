@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 
 import matplotlib
 
@@ -14,6 +15,19 @@ from . import config, evaluate  # noqa: E402
 
 INK, MUTED, ACCENT, BASE = "#1f2933", "#7b8794", "#1b6fb5", "#c4cdd5"
 FIG = config.REPORTS / "figures"
+
+
+def _json_value(value):
+    """Use JSON null for undefined statistics rather than emitting nonstandard NaN."""
+    if isinstance(value, dict):
+        return {str(k): _json_value(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_value(v) for v in value]
+    if isinstance(value, np.generic):
+        value = value.item()
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    return value
 
 
 def _style(ax, title: str, xlabel: str, ylabel: str) -> None:
@@ -49,7 +63,7 @@ def gap_deciles(deciles: pd.DataFrame) -> None:
     ax.bar(deciles.index, vals, color=[ACCENT if v > 0 else BASE for v in vals], width=0.7)
     ax.axhline(0, color=MUTED, linewidth=0.8)
     ax.set_xticks(deciles.index)
-    _style(ax, "Cheaper than their output today → more value growth next year",
+    _style(ax, "Relative value gap and subsequent value growth",
            "fair-value gap decile (1 = cheapest relative to output, 10 = most expensive)",
            "median change above the age curve, %")
     fig.tight_layout(); fig.savefig(FIG / "gap_deciles.png", dpi=160); plt.close(fig)
@@ -77,7 +91,7 @@ def calibration(scored: pd.DataFrame) -> None:
     lim = [min(b.min()[["pred", "actual"]]) * 100 - 5, max(b.max()[["pred", "actual"]]) * 100 + 5]
     ax.plot(_pct(np.array([lim[0], lim[1]]) / 100), _pct(np.array([lim[0], lim[1]]) / 100), color=BASE, linewidth=1, label="perfect calibration")
     ax.plot(_pct(b["pred"]), _pct(b["actual"]), "o-", color=ACCENT, label="Moneyball model, deciles")
-    _style(ax, "Predicted vs realised change (test years)", "predicted value change, %", "realised mean change, %")
+    _style(ax, "Predicted vs realised change (test years)", "predicted value change, %", "realised geometric-mean change, %")
     ax.legend(frameon=False, fontsize=9)
     fig.tight_layout(); fig.savefig(FIG / "calibration.png", dpi=160); plt.close(fig)
 
@@ -91,12 +105,17 @@ def write(df: pd.DataFrame, valid: pd.DataFrame, test: pd.DataFrame) -> dict:
         hyp = evaluate.gap_hypothesis(scored)
         out[name] = {
             "years": sorted(int(y) for y in scored["snapshot_year"].unique()),
+            "sample": {"rows": int(len(scored)), "outcome_known": int(scored["growth"].notna().sum()),
+                       "outcome_missing": int(scored["growth"].isna().sum()),
+                       "horizon": "latest recorded valuation 121–365 days after snapshot; not a realised sale price"},
             "regression": reg.round(4).to_dict(orient="records"),
             "topk_by_year": top.round(4).to_dict(orient="records"),
-            "topk_mean": top.groupby("method")[["mean_change", "median_change", "hit_rate", "mean_value_eur"]].mean().round(4).reset_index().to_dict(orient="records"),
-            "gap_hypothesis": {k: (round(float(v), 6) if not isinstance(v, pd.DataFrame) else v.round(4).reset_index().to_dict(orient="records")) for k, v in hyp.items()},
+            "topk_mean": top.groupby("method")[["mean_change", "median_change", "hit_rate", "hit_rate_missing_as_miss", "mean_value_eur"]].mean().round(4).reset_index().to_dict(orient="records"),
+            "gap_hypothesis": {k: (float(v) if not isinstance(v, pd.DataFrame) else v.round(4).reset_index().to_dict(orient="records")) for k, v in hyp.items()},
         }
         if name == "test":
+            out[name]["inference_note"] = ("P-values treat player-year rows as independent; repeated players and only two test years limit inference. "
+                "Bootstrap intervals resample rows within each test year and re-rank. They are exploratory, conditional on observed years and available outcomes.")
             topk(top); gap_deciles(hyp["deciles"]); calibration(scored)
             lo, mid, hi = None, None, None
             m, lo, hi = evaluate.bootstrap_diff(scored, "pred_moneyball", "score_naive")
@@ -104,7 +123,8 @@ def write(df: pd.DataFrame, valid: pd.DataFrame, test: pd.DataFrame) -> dict:
             m, lo, hi = evaluate.bootstrap_diff(scored, "pred_moneyball", "pred_age_curve")
             out[name]["bootstrap_moneyball_minus_age_curve_mean_change"] = {"mean": m, "ci95": [lo, hi]}
     age_curve(df)
-    (config.REPORTS / "results.json").write_text(json.dumps(out, indent=2, default=float))
+    out = _json_value(out)
+    (config.REPORTS / "results.json").write_text(json.dumps(out, indent=2, allow_nan=False))
     return out
 
 
@@ -125,5 +145,6 @@ def write_risk(ev: dict) -> dict:
     FIG.mkdir(parents=True, exist_ok=True)
     out = {k: {kk: vv for kk, vv in v.items() if kk != "scored"} for k, v in ev.items()}
     risk_figure(out["test"]["calibration_quintiles"])
-    (config.REPORTS / "risk_results.json").write_text(json.dumps(out, indent=2, default=float))
+    out = _json_value(out)
+    (config.REPORTS / "risk_results.json").write_text(json.dumps(out, indent=2, allow_nan=False))
     return out

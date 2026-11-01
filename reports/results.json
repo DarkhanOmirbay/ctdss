@@ -4,12 +4,18 @@
       2022,
       2023
     ],
+    "sample": {
+      "rows": 6767,
+      "outcome_known": 6464,
+      "outcome_missing": 303,
+      "horizon": "latest recorded valuation 121\u2013365 days after snapshot; not a realised sale price"
+    },
     "regression": [
       {
         "method": "pred_zero",
         "MAE": 0.1698,
         "R2": -0.0381,
-        "spearman": NaN
+        "spearman": null
       },
       {
         "method": "pred_age_curve",
@@ -45,6 +51,7 @@
         "mean_change": 0.3594,
         "median_change": 0.0,
         "hit_rate": 0.3593,
+        "hit_rate_missing_as_miss": 0.3556,
         "mean_value_eur": 3918359.0403
       },
       {
@@ -55,6 +62,7 @@
         "mean_change": 0.8551,
         "median_change": 0.359,
         "hit_rate": 0.56,
+        "hit_rate_missing_as_miss": 0.56,
         "mean_value_eur": 3257000.0
       },
       {
@@ -65,6 +73,7 @@
         "mean_change": 0.7774,
         "median_change": 0.25,
         "hit_rate": 0.54,
+        "hit_rate_missing_as_miss": 0.54,
         "mean_value_eur": 2978000.0
       },
       {
@@ -75,6 +84,7 @@
         "mean_change": 0.7632,
         "median_change": 0.25,
         "hit_rate": 0.52,
+        "hit_rate_missing_as_miss": 0.52,
         "mean_value_eur": 3161000.0
       },
       {
@@ -85,6 +95,7 @@
         "mean_change": 0.6832,
         "median_change": 0.2,
         "hit_rate": 0.46,
+        "hit_rate_missing_as_miss": 0.46,
         "mean_value_eur": 4712000.0
       },
       {
@@ -95,6 +106,7 @@
         "mean_change": 0.3284,
         "median_change": 0.2,
         "hit_rate": 0.48,
+        "hit_rate_missing_as_miss": 0.48,
         "mean_value_eur": 2550000.0
       },
       {
@@ -105,6 +117,7 @@
         "mean_change": 0.5276,
         "median_change": 0.3333,
         "hit_rate": 0.5306,
+        "hit_rate_missing_as_miss": 0.52,
         "mean_value_eur": 514500.0
       },
       {
@@ -115,6 +128,7 @@
         "mean_change": 0.3573,
         "median_change": 0.0,
         "hit_rate": 0.3796,
+        "hit_rate_missing_as_miss": 0.356,
         "mean_value_eur": 3858362.069
       },
       {
@@ -125,6 +139,7 @@
         "mean_change": 1.4439,
         "median_change": 1.0,
         "hit_rate": 0.7143,
+        "hit_rate_missing_as_miss": 0.7,
         "mean_value_eur": 2947500.0
       },
       {
@@ -135,6 +150,7 @@
         "mean_change": 1.3121,
         "median_change": 0.8,
         "hit_rate": 0.6531,
+        "hit_rate_missing_as_miss": 0.64,
         "mean_value_eur": 2847500.0
       },
       {
@@ -145,6 +161,7 @@
         "mean_change": 1.2072,
         "median_change": 0.8,
         "hit_rate": 0.64,
+        "hit_rate_missing_as_miss": 0.64,
         "mean_value_eur": 3802000.0
       },
       {
@@ -155,6 +172,7 @@
         "mean_change": 0.3982,
         "median_change": 0.2,
         "hit_rate": 0.44,
+        "hit_rate_missing_as_miss": 0.44,
         "mean_value_eur": 5521000.0
       },
       {
@@ -165,6 +183,7 @@
         "mean_change": 0.8267,
         "median_change": 0.1833,
         "hit_rate": 0.4583,
+        "hit_rate_missing_as_miss": 0.44,
         "mean_value_eur": 2339000.0
       },
       {
@@ -175,6 +194,7 @@
         "mean_change": 0.3304,
         "median_change": 0.0,
         "hit_rate": 0.2667,
+        "hit_rate_missing_as_miss": 0.24,
         "mean_value_eur": 530500.0
       }
     ],
@@ -184,6 +204,7 @@
         "mean_change": 0.5407,
         "median_change": 0.2,
         "hit_rate": 0.45,
+        "hit_rate_missing_as_miss": 0.45,
         "mean_value_eur": 5116500.0
       },
       {
@@ -191,6 +212,7 @@
         "mean_change": 0.5775,
         "median_change": 0.1917,
         "hit_rate": 0.4692,
+        "hit_rate_missing_as_miss": 0.46,
         "mean_value_eur": 2444500.0
       },
       {
@@ -198,6 +220,7 @@
         "mean_change": 1.0448,
         "median_change": 0.525,
         "hit_rate": 0.5965,
+        "hit_rate_missing_as_miss": 0.59,
         "mean_value_eur": 2912750.0
       },
       {
@@ -205,6 +228,7 @@
         "mean_change": 0.9852,
         "median_change": 0.525,
         "hit_rate": 0.58,
+        "hit_rate_missing_as_miss": 0.58,
         "mean_value_eur": 3481500.0
       },
       {
@@ -212,6 +236,7 @@
         "mean_change": 1.1495,
         "median_change": 0.6795,
         "hit_rate": 0.6371,
+        "hit_rate_missing_as_miss": 0.63,
         "mean_value_eur": 3102250.0
       },
       {
@@ -219,6 +244,7 @@
         "mean_change": 0.429,
         "median_change": 0.1667,
         "hit_rate": 0.3986,
+        "hit_rate_missing_as_miss": 0.38,
         "mean_value_eur": 522500.0
       },
       {
@@ -226,13 +252,14 @@
         "mean_change": 0.3583,
         "median_change": 0.0,
         "hit_rate": 0.3695,
+        "hit_rate_missing_as_miss": 0.3558,
         "mean_value_eur": 3888360.5546
       }
     ],
     "gap_hypothesis": {
-      "spearman_gap_vs_growth_after_age": -0.126959,
-      "p_value": 0.0,
-      "mann_whitney_decile1_gt_decile10_p": 0.0,
+      "spearman_gap_vs_growth_after_age": -0.1269588250281182,
+      "p_value": 1.2222947101945008e-24,
+      "mann_whitney_decile1_gt_decile10_p": 8.63696940351272e-14,
       "deciles": [
         {
           "gap_decile": 1,
@@ -312,12 +339,18 @@
       2024,
       2025
     ],
+    "sample": {
+      "rows": 6691,
+      "outcome_known": 6230,
+      "outcome_missing": 461,
+      "horizon": "latest recorded valuation 121\u2013365 days after snapshot; not a realised sale price"
+    },
     "regression": [
       {
         "method": "pred_zero",
         "MAE": 0.1674,
         "R2": -0.0356,
-        "spearman": NaN
+        "spearman": null
       },
       {
         "method": "pred_age_curve",
@@ -353,6 +386,7 @@
         "mean_change": 0.3324,
         "median_change": 0.0,
         "hit_rate": 0.3929,
+        "hit_rate_missing_as_miss": 0.3494,
         "mean_value_eur": 4328025.7511
       },
       {
@@ -363,6 +397,7 @@
         "mean_change": 0.9497,
         "median_change": 0.1667,
         "hit_rate": 0.4651,
+        "hit_rate_missing_as_miss": 0.4,
         "mean_value_eur": 2807500.0
       },
       {
@@ -373,6 +408,7 @@
         "mean_change": 1.0057,
         "median_change": 0.3333,
         "hit_rate": 0.5238,
+        "hit_rate_missing_as_miss": 0.44,
         "mean_value_eur": 2969500.0
       },
       {
@@ -383,6 +419,7 @@
         "mean_change": 0.858,
         "median_change": 0.25,
         "hit_rate": 0.5111,
+        "hit_rate_missing_as_miss": 0.46,
         "mean_value_eur": 2970500.0
       },
       {
@@ -393,6 +430,7 @@
         "mean_change": 0.9386,
         "median_change": 0.1716,
         "hit_rate": 0.4545,
+        "hit_rate_missing_as_miss": 0.4,
         "mean_value_eur": 5143000.0
       },
       {
@@ -403,6 +441,7 @@
         "mean_change": 1.08,
         "median_change": 0.2917,
         "hit_rate": 0.5227,
+        "hit_rate_missing_as_miss": 0.46,
         "mean_value_eur": 1969000.0
       },
       {
@@ -413,6 +452,7 @@
         "mean_change": 0.3853,
         "median_change": 0.0,
         "hit_rate": 0.3571,
+        "hit_rate_missing_as_miss": 0.3,
         "mean_value_eur": 541000.0
       },
       {
@@ -423,6 +463,7 @@
         "mean_change": 0.407,
         "median_change": 0.0,
         "hit_rate": 0.381,
+        "hit_rate_missing_as_miss": 0.379,
         "mean_value_eur": 4259540.0341
       },
       {
@@ -433,6 +474,7 @@
         "mean_change": 1.9342,
         "median_change": 1.0,
         "hit_rate": 0.7,
+        "hit_rate_missing_as_miss": 0.7,
         "mean_value_eur": 3601000.0
       },
       {
@@ -443,6 +485,7 @@
         "mean_change": 1.8368,
         "median_change": 0.8824,
         "hit_rate": 0.7,
+        "hit_rate_missing_as_miss": 0.7,
         "mean_value_eur": 3427000.0
       },
       {
@@ -453,6 +496,7 @@
         "mean_change": 1.7938,
         "median_change": 1.0,
         "hit_rate": 0.7,
+        "hit_rate_missing_as_miss": 0.7,
         "mean_value_eur": 3377000.0
       },
       {
@@ -463,6 +507,7 @@
         "mean_change": 0.7828,
         "median_change": 0.6905,
         "hit_rate": 0.68,
+        "hit_rate_missing_as_miss": 0.68,
         "mean_value_eur": 5492000.0
       },
       {
@@ -473,6 +518,7 @@
         "mean_change": 1.2955,
         "median_change": 0.4087,
         "hit_rate": 0.62,
+        "hit_rate_missing_as_miss": 0.62,
         "mean_value_eur": 2021500.0
       },
       {
@@ -483,6 +529,7 @@
         "mean_change": 0.6651,
         "median_change": 0.0,
         "hit_rate": 0.42,
+        "hit_rate_missing_as_miss": 0.42,
         "mean_value_eur": 521500.0
       }
     ],
@@ -492,6 +539,7 @@
         "mean_change": 0.8607,
         "median_change": 0.431,
         "hit_rate": 0.5673,
+        "hit_rate_missing_as_miss": 0.54,
         "mean_value_eur": 5317500.0
       },
       {
@@ -499,6 +547,7 @@
         "mean_change": 1.1878,
         "median_change": 0.3502,
         "hit_rate": 0.5714,
+        "hit_rate_missing_as_miss": 0.54,
         "mean_value_eur": 1995250.0
       },
       {
@@ -506,6 +555,7 @@
         "mean_change": 1.4212,
         "median_change": 0.6078,
         "hit_rate": 0.6119,
+        "hit_rate_missing_as_miss": 0.57,
         "mean_value_eur": 3198250.0
       },
       {
@@ -513,6 +563,7 @@
         "mean_change": 1.3259,
         "median_change": 0.625,
         "hit_rate": 0.6056,
+        "hit_rate_missing_as_miss": 0.58,
         "mean_value_eur": 3173750.0
       },
       {
@@ -520,6 +571,7 @@
         "mean_change": 1.442,
         "median_change": 0.5833,
         "hit_rate": 0.5826,
+        "hit_rate_missing_as_miss": 0.55,
         "mean_value_eur": 3204250.0
       },
       {
@@ -527,6 +579,7 @@
         "mean_change": 0.5252,
         "median_change": 0.0,
         "hit_rate": 0.3886,
+        "hit_rate_missing_as_miss": 0.36,
         "mean_value_eur": 531250.0
       },
       {
@@ -534,13 +587,14 @@
         "mean_change": 0.3697,
         "median_change": 0.0,
         "hit_rate": 0.3869,
+        "hit_rate_missing_as_miss": 0.3642,
         "mean_value_eur": 4293782.8926
       }
     ],
     "gap_hypothesis": {
-      "spearman_gap_vs_growth_after_age": -0.125963,
-      "p_value": 0.0,
-      "mann_whitney_decile1_gt_decile10_p": 0.0,
+      "spearman_gap_vs_growth_after_age": -0.12596275276743713,
+      "p_value": 1.863507275361796e-23,
+      "mann_whitney_decile1_gt_decile10_p": 9.077658032606301e-15,
       "deciles": [
         {
           "gap_decile": 1,
@@ -614,6 +668,7 @@
         }
       ]
     },
+    "inference_note": "P-values treat player-year rows as independent; repeated players and only two test years limit inference. Bootstrap intervals resample rows within each test year and re-rank. They are exploratory, conditional on observed years and available outcomes.",
     "bootstrap_moneyball_minus_naive_mean_change": {
       "mean": 0.878612893723896,
       "ci95": [

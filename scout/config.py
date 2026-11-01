@@ -12,13 +12,14 @@ ARTIFACTS = ROOT / "artifacts"          # trained models, snapshot tables, metri
 REPORTS = ROOT / "reports"              # figures and result tables for the write-up
 
 # Collection stopped in July 2026: games end on 2026-07-06, market values on 2026-06-12.
-# Records dated after the last collected game cannot have happened yet and are dropped.
+# Records after this frozen collection cutoff are excluded from the historical dataset.
 COLLECTION_END = date(2026, 7, 6)
 DATA_END = date(2026, 6, 12)
 
 # Snapshots are taken on 1 July, the start of the summer transfer window. Features use only the
-# 365 days before the snapshot; the outcome is the market value up to 365 days after it.
-SNAPSHOT_YEARS = list(range(2015, 2026))      # 2015 … 2025 have a full 12-month outcome
+# 365 days before the snapshot; the outcome is the latest value 121–365 days afterwards.
+# Missing values stay missing; 2025 has less than a full calendar year of source coverage.
+SNAPSHOT_YEARS = list(range(2015, 2026))      # historical snapshots eligible for outcome lookup
 LIVE_YEAR = 2026                              # recommendation snapshot: features only, no outcome
 # Walk-forward evaluation: a model scoring year Y is trained on snapshots up to Y-1 only (their
 # outcomes are all known by 1 July of year Y).

@@ -20,9 +20,16 @@ DATA_END = date(2026, 6, 12)
 # 365 days before the snapshot; the outcome is the market value up to 365 days after it.
 SNAPSHOT_YEARS = list(range(2015, 2026))      # 2015 … 2025 have a full 12-month outcome
 LIVE_YEAR = 2026                              # recommendation snapshot: features only, no outcome
-TRAIN_YEARS = list(range(2015, 2023))         # 2015 … 2022
-VALID_YEARS = [2023]                          # model selection
+# Walk-forward evaluation: a model scoring year Y is trained on snapshots up to Y-1 only (their
+# outcomes are all known by 1 July of year Y).
+VALID_YEARS = [2022, 2023]                    # hyperparameter selection
 TEST_YEARS = [2024, 2025]                     # untouched until the final evaluation
+
+# The scouting pool of a budget-limited club, used for the top-K backtest and the DSS.
+POOL_MAX_VALUE_EUR = 15_000_000
+POOL_MAX_AGE = 26
+TOP_K = 50
+HIT_GROWTH = 0.25            # a pick is a "hit" if its value rises by at least 25 % in 12 months
 
 WINDOW_DAYS = 365
 MIN_MINUTES = 900            # ~10 full league games: below this, per-90 rates are unstable

@@ -1,0 +1,632 @@
+{
+  "validation": {
+    "years": [
+      2022,
+      2023
+    ],
+    "regression": [
+      {
+        "method": "pred_zero",
+        "MAE": 0.1698,
+        "R2": -0.0381,
+        "spearman": NaN
+      },
+      {
+        "method": "pred_age_curve",
+        "MAE": 0.1518,
+        "R2": 0.1501,
+        "spearman": 0.4021
+      },
+      {
+        "method": "pred_linear",
+        "MAE": 0.1491,
+        "R2": 0.2075,
+        "spearman": 0.4507
+      },
+      {
+        "method": "pred_model",
+        "MAE": 0.1497,
+        "R2": 0.1853,
+        "spearman": 0.4421
+      },
+      {
+        "method": "pred_moneyball",
+        "MAE": 0.1476,
+        "R2": 0.2103,
+        "spearman": 0.4592
+      }
+    ],
+    "topk_by_year": [
+      {
+        "year": 2022,
+        "method": "Whole pool (random pick)",
+        "picks": 1167,
+        "outcome_known": 1155,
+        "mean_change": 0.3594,
+        "median_change": 0.0,
+        "hit_rate": 0.3593,
+        "mean_value_eur": 3918359.0403
+      },
+      {
+        "year": 2022,
+        "method": "Moneyball model (ridge + boosting)",
+        "picks": 50,
+        "outcome_known": 50,
+        "mean_change": 0.8551,
+        "median_change": 0.359,
+        "hit_rate": 0.56,
+        "mean_value_eur": 3257000.0
+      },
+      {
+        "year": 2022,
+        "method": "Growth model (gradient boosting)",
+        "picks": 50,
+        "outcome_known": 50,
+        "mean_change": 0.7774,
+        "median_change": 0.25,
+        "hit_rate": 0.54,
+        "mean_value_eur": 2978000.0
+      },
+      {
+        "year": 2022,
+        "method": "Growth model (ridge regression)",
+        "picks": 50,
+        "outcome_known": 50,
+        "mean_change": 0.7632,
+        "median_change": 0.25,
+        "hit_rate": 0.52,
+        "mean_value_eur": 3161000.0
+      },
+      {
+        "year": 2022,
+        "method": "Age curve baseline",
+        "picks": 50,
+        "outcome_known": 50,
+        "mean_change": 0.6832,
+        "median_change": 0.2,
+        "hit_rate": 0.46,
+        "mean_value_eur": 4712000.0
+      },
+      {
+        "year": 2022,
+        "method": "Fair-value gap only",
+        "picks": 50,
+        "outcome_known": 50,
+        "mean_change": 0.3284,
+        "median_change": 0.2,
+        "hit_rate": 0.48,
+        "mean_value_eur": 2550000.0
+      },
+      {
+        "year": 2022,
+        "method": "Naive rating: (G+A)/90 per \u20ac1M",
+        "picks": 50,
+        "outcome_known": 49,
+        "mean_change": 0.5276,
+        "median_change": 0.3333,
+        "hit_rate": 0.5306,
+        "mean_value_eur": 514500.0
+      },
+      {
+        "year": 2023,
+        "method": "Whole pool (random pick)",
+        "picks": 1160,
+        "outcome_known": 1088,
+        "mean_change": 0.3573,
+        "median_change": 0.0,
+        "hit_rate": 0.3796,
+        "mean_value_eur": 3858362.069
+      },
+      {
+        "year": 2023,
+        "method": "Moneyball model (ridge + boosting)",
+        "picks": 50,
+        "outcome_known": 49,
+        "mean_change": 1.4439,
+        "median_change": 1.0,
+        "hit_rate": 0.7143,
+        "mean_value_eur": 2947500.0
+      },
+      {
+        "year": 2023,
+        "method": "Growth model (gradient boosting)",
+        "picks": 50,
+        "outcome_known": 49,
+        "mean_change": 1.3121,
+        "median_change": 0.8,
+        "hit_rate": 0.6531,
+        "mean_value_eur": 2847500.0
+      },
+      {
+        "year": 2023,
+        "method": "Growth model (ridge regression)",
+        "picks": 50,
+        "outcome_known": 50,
+        "mean_change": 1.2072,
+        "median_change": 0.8,
+        "hit_rate": 0.64,
+        "mean_value_eur": 3802000.0
+      },
+      {
+        "year": 2023,
+        "method": "Age curve baseline",
+        "picks": 50,
+        "outcome_known": 50,
+        "mean_change": 0.3982,
+        "median_change": 0.2,
+        "hit_rate": 0.44,
+        "mean_value_eur": 5521000.0
+      },
+      {
+        "year": 2023,
+        "method": "Fair-value gap only",
+        "picks": 50,
+        "outcome_known": 48,
+        "mean_change": 0.8267,
+        "median_change": 0.1833,
+        "hit_rate": 0.4583,
+        "mean_value_eur": 2339000.0
+      },
+      {
+        "year": 2023,
+        "method": "Naive rating: (G+A)/90 per \u20ac1M",
+        "picks": 50,
+        "outcome_known": 45,
+        "mean_change": 0.3304,
+        "median_change": 0.0,
+        "hit_rate": 0.2667,
+        "mean_value_eur": 530500.0
+      }
+    ],
+    "topk_mean": [
+      {
+        "method": "Age curve baseline",
+        "mean_change": 0.5407,
+        "median_change": 0.2,
+        "hit_rate": 0.45,
+        "mean_value_eur": 5116500.0
+      },
+      {
+        "method": "Fair-value gap only",
+        "mean_change": 0.5775,
+        "median_change": 0.1917,
+        "hit_rate": 0.4692,
+        "mean_value_eur": 2444500.0
+      },
+      {
+        "method": "Growth model (gradient boosting)",
+        "mean_change": 1.0448,
+        "median_change": 0.525,
+        "hit_rate": 0.5965,
+        "mean_value_eur": 2912750.0
+      },
+      {
+        "method": "Growth model (ridge regression)",
+        "mean_change": 0.9852,
+        "median_change": 0.525,
+        "hit_rate": 0.58,
+        "mean_value_eur": 3481500.0
+      },
+      {
+        "method": "Moneyball model (ridge + boosting)",
+        "mean_change": 1.1495,
+        "median_change": 0.6795,
+        "hit_rate": 0.6371,
+        "mean_value_eur": 3102250.0
+      },
+      {
+        "method": "Naive rating: (G+A)/90 per \u20ac1M",
+        "mean_change": 0.429,
+        "median_change": 0.1667,
+        "hit_rate": 0.3986,
+        "mean_value_eur": 522500.0
+      },
+      {
+        "method": "Whole pool (random pick)",
+        "mean_change": 0.3583,
+        "median_change": 0.0,
+        "hit_rate": 0.3695,
+        "mean_value_eur": 3888360.5546
+      }
+    ],
+    "gap_hypothesis": {
+      "spearman_gap_vs_growth_after_age": -0.126959,
+      "p_value": 0.0,
+      "mann_whitney_decile1_gt_decile10_p": 0.0,
+      "deciles": [
+        {
+          "gap_decile": 1,
+          "n": 648,
+          "mean_gap": -0.3492,
+          "median_change": 0.0,
+          "median_change_vs_age": 0.028
+        },
+        {
+          "gap_decile": 2,
+          "n": 646,
+          "mean_gap": -0.1978,
+          "median_change": -0.0801,
+          "median_change_vs_age": 0.0223
+        },
+        {
+          "gap_decile": 3,
+          "n": 646,
+          "mean_gap": -0.1303,
+          "median_change": -0.0263,
+          "median_change_vs_age": 0.0157
+        },
+        {
+          "gap_decile": 4,
+          "n": 646,
+          "mean_gap": -0.0748,
+          "median_change": -0.1111,
+          "median_change_vs_age": 0.0
+        },
+        {
+          "gap_decile": 5,
+          "n": 647,
+          "mean_gap": -0.0261,
+          "median_change": -0.125,
+          "median_change_vs_age": 0.0
+        },
+        {
+          "gap_decile": 6,
+          "n": 646,
+          "mean_gap": 0.0203,
+          "median_change": -0.1429,
+          "median_change_vs_age": -0.0074
+        },
+        {
+          "gap_decile": 7,
+          "n": 646,
+          "mean_gap": 0.0675,
+          "median_change": -0.1667,
+          "median_change_vs_age": -0.0253
+        },
+        {
+          "gap_decile": 8,
+          "n": 646,
+          "mean_gap": 0.1279,
+          "median_change": -0.1429,
+          "median_change_vs_age": -0.0212
+        },
+        {
+          "gap_decile": 9,
+          "n": 646,
+          "mean_gap": 0.2087,
+          "median_change": -0.1429,
+          "median_change_vs_age": -0.0085
+        },
+        {
+          "gap_decile": 10,
+          "n": 647,
+          "mean_gap": 0.3789,
+          "median_change": -0.1765,
+          "median_change_vs_age": -0.0339
+        }
+      ]
+    }
+  },
+  "test": {
+    "years": [
+      2024,
+      2025
+    ],
+    "regression": [
+      {
+        "method": "pred_zero",
+        "MAE": 0.1674,
+        "R2": -0.0356,
+        "spearman": NaN
+      },
+      {
+        "method": "pred_age_curve",
+        "MAE": 0.1461,
+        "R2": 0.1684,
+        "spearman": 0.4361
+      },
+      {
+        "method": "pred_linear",
+        "MAE": 0.1447,
+        "R2": 0.2157,
+        "spearman": 0.4691
+      },
+      {
+        "method": "pred_model",
+        "MAE": 0.1439,
+        "R2": 0.2188,
+        "spearman": 0.4737
+      },
+      {
+        "method": "pred_moneyball",
+        "MAE": 0.1435,
+        "R2": 0.2244,
+        "spearman": 0.4778
+      }
+    ],
+    "topk_by_year": [
+      {
+        "year": 2024,
+        "method": "Whole pool (random pick)",
+        "picks": 1165,
+        "outcome_known": 1036,
+        "mean_change": 0.3324,
+        "median_change": 0.0,
+        "hit_rate": 0.3929,
+        "mean_value_eur": 4328025.7511
+      },
+      {
+        "year": 2024,
+        "method": "Moneyball model (ridge + boosting)",
+        "picks": 50,
+        "outcome_known": 43,
+        "mean_change": 0.9497,
+        "median_change": 0.1667,
+        "hit_rate": 0.4651,
+        "mean_value_eur": 2807500.0
+      },
+      {
+        "year": 2024,
+        "method": "Growth model (gradient boosting)",
+        "picks": 50,
+        "outcome_known": 42,
+        "mean_change": 1.0057,
+        "median_change": 0.3333,
+        "hit_rate": 0.5238,
+        "mean_value_eur": 2969500.0
+      },
+      {
+        "year": 2024,
+        "method": "Growth model (ridge regression)",
+        "picks": 50,
+        "outcome_known": 45,
+        "mean_change": 0.858,
+        "median_change": 0.25,
+        "hit_rate": 0.5111,
+        "mean_value_eur": 2970500.0
+      },
+      {
+        "year": 2024,
+        "method": "Age curve baseline",
+        "picks": 50,
+        "outcome_known": 44,
+        "mean_change": 0.9386,
+        "median_change": 0.1716,
+        "hit_rate": 0.4545,
+        "mean_value_eur": 5143000.0
+      },
+      {
+        "year": 2024,
+        "method": "Fair-value gap only",
+        "picks": 50,
+        "outcome_known": 44,
+        "mean_change": 1.08,
+        "median_change": 0.2917,
+        "hit_rate": 0.5227,
+        "mean_value_eur": 1969000.0
+      },
+      {
+        "year": 2024,
+        "method": "Naive rating: (G+A)/90 per \u20ac1M",
+        "picks": 50,
+        "outcome_known": 42,
+        "mean_change": 0.3853,
+        "median_change": 0.0,
+        "hit_rate": 0.3571,
+        "mean_value_eur": 541000.0
+      },
+      {
+        "year": 2025,
+        "method": "Whole pool (random pick)",
+        "picks": 1174,
+        "outcome_known": 1168,
+        "mean_change": 0.407,
+        "median_change": 0.0,
+        "hit_rate": 0.381,
+        "mean_value_eur": 4259540.0341
+      },
+      {
+        "year": 2025,
+        "method": "Moneyball model (ridge + boosting)",
+        "picks": 50,
+        "outcome_known": 50,
+        "mean_change": 1.9342,
+        "median_change": 1.0,
+        "hit_rate": 0.7,
+        "mean_value_eur": 3601000.0
+      },
+      {
+        "year": 2025,
+        "method": "Growth model (gradient boosting)",
+        "picks": 50,
+        "outcome_known": 50,
+        "mean_change": 1.8368,
+        "median_change": 0.8824,
+        "hit_rate": 0.7,
+        "mean_value_eur": 3427000.0
+      },
+      {
+        "year": 2025,
+        "method": "Growth model (ridge regression)",
+        "picks": 50,
+        "outcome_known": 50,
+        "mean_change": 1.7938,
+        "median_change": 1.0,
+        "hit_rate": 0.7,
+        "mean_value_eur": 3377000.0
+      },
+      {
+        "year": 2025,
+        "method": "Age curve baseline",
+        "picks": 50,
+        "outcome_known": 50,
+        "mean_change": 0.7828,
+        "median_change": 0.6905,
+        "hit_rate": 0.68,
+        "mean_value_eur": 5492000.0
+      },
+      {
+        "year": 2025,
+        "method": "Fair-value gap only",
+        "picks": 50,
+        "outcome_known": 50,
+        "mean_change": 1.2955,
+        "median_change": 0.4087,
+        "hit_rate": 0.62,
+        "mean_value_eur": 2021500.0
+      },
+      {
+        "year": 2025,
+        "method": "Naive rating: (G+A)/90 per \u20ac1M",
+        "picks": 50,
+        "outcome_known": 50,
+        "mean_change": 0.6651,
+        "median_change": 0.0,
+        "hit_rate": 0.42,
+        "mean_value_eur": 521500.0
+      }
+    ],
+    "topk_mean": [
+      {
+        "method": "Age curve baseline",
+        "mean_change": 0.8607,
+        "median_change": 0.431,
+        "hit_rate": 0.5673,
+        "mean_value_eur": 5317500.0
+      },
+      {
+        "method": "Fair-value gap only",
+        "mean_change": 1.1878,
+        "median_change": 0.3502,
+        "hit_rate": 0.5714,
+        "mean_value_eur": 1995250.0
+      },
+      {
+        "method": "Growth model (gradient boosting)",
+        "mean_change": 1.4212,
+        "median_change": 0.6078,
+        "hit_rate": 0.6119,
+        "mean_value_eur": 3198250.0
+      },
+      {
+        "method": "Growth model (ridge regression)",
+        "mean_change": 1.3259,
+        "median_change": 0.625,
+        "hit_rate": 0.6056,
+        "mean_value_eur": 3173750.0
+      },
+      {
+        "method": "Moneyball model (ridge + boosting)",
+        "mean_change": 1.442,
+        "median_change": 0.5833,
+        "hit_rate": 0.5826,
+        "mean_value_eur": 3204250.0
+      },
+      {
+        "method": "Naive rating: (G+A)/90 per \u20ac1M",
+        "mean_change": 0.5252,
+        "median_change": 0.0,
+        "hit_rate": 0.3886,
+        "mean_value_eur": 531250.0
+      },
+      {
+        "method": "Whole pool (random pick)",
+        "mean_change": 0.3697,
+        "median_change": 0.0,
+        "hit_rate": 0.3869,
+        "mean_value_eur": 4293782.8926
+      }
+    ],
+    "gap_hypothesis": {
+      "spearman_gap_vs_growth_after_age": -0.125963,
+      "p_value": 0.0,
+      "mann_whitney_decile1_gt_decile10_p": 0.0,
+      "deciles": [
+        {
+          "gap_decile": 1,
+          "n": 624,
+          "mean_gap": -0.3556,
+          "median_change": 0.0,
+          "median_change_vs_age": 0.0374
+        },
+        {
+          "gap_decile": 2,
+          "n": 623,
+          "mean_gap": -0.2034,
+          "median_change": -0.0625,
+          "median_change_vs_age": 0.0177
+        },
+        {
+          "gap_decile": 3,
+          "n": 622,
+          "mean_gap": -0.128,
+          "median_change": -0.1429,
+          "median_change_vs_age": 0.0
+        },
+        {
+          "gap_decile": 4,
+          "n": 624,
+          "mean_gap": -0.0732,
+          "median_change": -0.1111,
+          "median_change_vs_age": 0.0
+        },
+        {
+          "gap_decile": 5,
+          "n": 622,
+          "mean_gap": -0.0243,
+          "median_change": -0.1225,
+          "median_change_vs_age": -0.0122
+        },
+        {
+          "gap_decile": 6,
+          "n": 623,
+          "mean_gap": 0.0223,
+          "median_change": -0.1667,
+          "median_change_vs_age": -0.0122
+        },
+        {
+          "gap_decile": 7,
+          "n": 623,
+          "mean_gap": 0.0711,
+          "median_change": -0.1429,
+          "median_change_vs_age": 0.0
+        },
+        {
+          "gap_decile": 8,
+          "n": 623,
+          "mean_gap": 0.1262,
+          "median_change": -0.1429,
+          "median_change_vs_age": -0.0134
+        },
+        {
+          "gap_decile": 9,
+          "n": 622,
+          "mean_gap": 0.2057,
+          "median_change": -0.1667,
+          "median_change_vs_age": -0.03
+        },
+        {
+          "gap_decile": 10,
+          "n": 624,
+          "mean_gap": 0.3769,
+          "median_change": -0.1667,
+          "median_change_vs_age": -0.0417
+        }
+      ]
+    },
+    "bootstrap_moneyball_minus_naive_mean_change": {
+      "mean": 0.878612893723896,
+      "ci95": [
+        0.307535572058693,
+        1.4845538367115547
+      ]
+    },
+    "bootstrap_moneyball_minus_age_curve_mean_change": {
+      "mean": 0.5468899927410491,
+      "ci95": [
+        0.027028068407212318,
+        1.1201974699771367
+      ]
+    }
+  }
+}

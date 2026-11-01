@@ -1,0 +1,39 @@
+{
+  "source": "https://github.com/dcaribou/transfermarkt-datasets",
+  "license": "CC0-1.0",
+  "files": {
+    "competitions": {
+      "bytes": 2242,
+      "sha256": "8924ddfbc0e9989f4a42a3c32ebb6faa671614625086d7fa84353f955352ea88"
+    },
+    "clubs": {
+      "bytes": 51281,
+      "sha256": "aa57ab56e87faffaea1e8697439a32caf10116d8f2f2dfb3a57193c0bb1d641b"
+    },
+    "club_games": {
+      "bytes": 2138062,
+      "sha256": "dac0ffdc13d415ad032f1480fdd05c402f6dee7ac3c6308c7799afdf4f0d93d3"
+    },
+    "players": {
+      "bytes": 4389958,
+      "sha256": "d22e407981d5b51a79bf8ff59835729f3526f7dc3495a6d8ed2f852ed2e86403"
+    },
+    "games": {
+      "bytes": 4995595,
+      "sha256": "142561989017d379bcf9e72bad0b87e0996bae0e7b710ebb3def9255f464c741"
+    },
+    "appearances": {
+      "bytes": 45253638,
+      "sha256": "e096c2b158fc3d52c4550526c4d4850dd62f31007652f4bcae112eadb1646802"
+    },
+    "player_valuations": {
+      "bytes": 7197935,
+      "sha256": "608e32e5ad2231074f3505c469ad727be66d7e6efda6af918afd85379439631d"
+    },
+    "transfers": {
+      "bytes": 5809514,
+      "sha256": "90326983daf7e6ac7aabdfe62b90936d9bf1dd2171e53dec75c3751eb1620a83"
+    }
+  },
+  "downloaded_at": "2026-11-01T13:09:19+00:00"
+}

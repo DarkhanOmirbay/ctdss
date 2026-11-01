@@ -1,0 +1,168 @@
+{
+  "rows": {
+    "appearances": {
+      "raw": 1894350,
+      "clean": 1894347
+    },
+    "player_valuations": {
+      "raw": 656301,
+      "clean": 656300
+    },
+    "transfers": {
+      "raw": 175165,
+      "clean": 174645
+    },
+    "games": {
+      "raw": 88958,
+      "clean": 88958
+    },
+    "players": {
+      "raw": 50149,
+      "clean": 50149
+    }
+  },
+  "transfers": {
+    "future_dated_dropped": 520,
+    "exact_duplicates_dropped": 0,
+    "fee_missing": 61518,
+    "fee_zero_free_or_loan": 95580,
+    "fee_positive": 17547,
+    "max_fee_eur": 222000000.0
+  },
+  "valuations": {
+    "zero_values_dropped": 1,
+    "min_eur": 10000,
+    "max_eur": 200000000,
+    "over_150m": 51
+  },
+  "players": {
+    "total": 50149,
+    "missing_date_of_birth": 49,
+    "missing_position": 586,
+    "missing_foot": 5893,
+    "missing_height": 4365,
+    "implausible_height": 13
+  },
+  "appearances": {
+    "zero_minute_rows_dropped": 3,
+    "over_120_minutes": 3
+  },
+  "events": {
+    "league_games_since_2015": 43765,
+    "goal_events_match_final_score_share": 0.9994
+  },
+  "coverage": [
+    {
+      "competition_id": "TR1",
+      "name": "super-lig",
+      "country_name": "T\u00fcrkiye",
+      "first": "2012-08-17",
+      "last": "2026-05-17",
+      "players": 3107
+    },
+    {
+      "competition_id": "PO1",
+      "name": "liga-portugal",
+      "country_name": "Portugal",
+      "first": "2012-08-17",
+      "last": "2026-05-16",
+      "players": 3059
+    },
+    {
+      "competition_id": "FR1",
+      "name": "ligue-1",
+      "country_name": "France",
+      "first": "2012-08-10",
+      "last": "2026-05-17",
+      "players": 2893
+    },
+    {
+      "competition_id": "IT1",
+      "name": "serie-a",
+      "country_name": "Italy",
+      "first": "2012-08-25",
+      "last": "2026-05-24",
+      "players": 2736
+    },
+    {
+      "competition_id": "GR1",
+      "name": "super-league-1",
+      "country_name": "Greece",
+      "first": "2012-08-25",
+      "last": "2026-03-22",
+      "players": 2698
+    },
+    {
+      "competition_id": "ES1",
+      "name": "laliga",
+      "country_name": "Spain",
+      "first": "2012-08-18",
+      "last": "2026-05-24",
+      "players": 2677
+    },
+    {
+      "competition_id": "BE1",
+      "name": "jupiler-pro-league",
+      "country_name": "Belgium",
+      "first": "2012-07-28",
+      "last": "2026-03-22",
+      "players": 2660
+    },
+    {
+      "competition_id": "NL1",
+      "name": "eredivisie",
+      "country_name": "Netherlands",
+      "first": "2012-08-10",
+      "last": "2026-05-17",
+      "players": 2617
+    },
+    {
+      "competition_id": "GB1",
+      "name": "premier-league",
+      "country_name": "England",
+      "first": "2012-08-18",
+      "last": "2026-05-24",
+      "players": 2466
+    },
+    {
+      "competition_id": "L1",
+      "name": "bundesliga",
+      "country_name": "Germany",
+      "first": "2012-08-24",
+      "last": "2026-05-16",
+      "players": 2234
+    },
+    {
+      "competition_id": "RU1",
+      "name": "premier-liga",
+      "country_name": "Russia",
+      "first": "2012-07-20",
+      "last": "2026-05-17",
+      "players": 2152
+    },
+    {
+      "competition_id": "UKR1",
+      "name": "premier-liga",
+      "country_name": "Ukraine",
+      "first": "2012-07-13",
+      "last": "2026-05-24",
+      "players": 2078
+    },
+    {
+      "competition_id": "SC1",
+      "name": "scottish-premiership",
+      "country_name": "Scotland",
+      "first": "2012-08-04",
+      "last": "2026-04-12",
+      "players": 2049
+    },
+    {
+      "competition_id": "DK1",
+      "name": "superliga",
+      "country_name": "Denmark",
+      "first": "2012-07-13",
+      "last": "2026-03-01",
+      "players": 1698
+    }
+  ]
+}

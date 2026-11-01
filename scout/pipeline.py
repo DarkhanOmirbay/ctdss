@@ -7,6 +7,7 @@ Steps run in order; with no arguments everything runs.
   models    modelling sample with the cross-fitted fair-value gap → artifacts/modelling.parquet
   evaluate  walk-forward scores for the validation and test years → reports/results.json, figures
   risk      transfer-failure dataset and strict time-split evaluation → reports/risk_results.json
+  case      Bologna shortlist, squad audit and preference/budget scenarios → reports/case_study.*
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ import pandas as pd
 
 from . import config, db, evaluate, features, onpitch, quality, report, risk
 
-STEPS = ["data", "quality", "snapshots", "models", "evaluate", "risk"]
+STEPS = ["data", "quality", "snapshots", "models", "evaluate", "risk", "case"]
 
 
 def run(step: str) -> None:
@@ -57,6 +58,9 @@ def run(step: str) -> None:
         for name in ("validation", "test"):
             print(name, {k: round(v["auc"], 4) for k, v in out[name]["metrics"].items()})
         print(out["test"]["avoid_riskiest_20pct"])
+    elif step == "case":
+        from . import case_study
+        case_study.write()
     else:
         raise SystemExit(f"unknown step {step!r}; choose from {STEPS}")
     print(f"[{step}] done in {time.time() - t0:.1f}s")

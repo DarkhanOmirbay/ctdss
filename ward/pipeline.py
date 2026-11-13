@@ -87,7 +87,12 @@ class CycleResult:
         dec = d.decision.replace("_", " ") + (f" → proposes {d.proposal.replace('_', ' ')}" if d.proposal else "")
         act_ = f"{(ac.chosen or '—').replace('_', ' ')} by {ac.decided_by}; " + (
             f"{len(ac.files)} file(s) written" if ac.files else "record written")
-        lea = l.changes[0] if l.changes else "—"
+        ma, mb = l.model_after, l.model_before
+        if ma and (not mb or mb["n"] != ma["n"]):
+            lea = (f"rise model v{ma['version']} retrained ({ma['n']} meals): error {ma['loo_mae']:.0f} vs "
+                   f"{ma['baseline_mae']:.0f} mg/dL for the mean")
+        else:
+            lea = l.changes[0] if l.changes else "—"
         return dict(zip(STAGES, [perc, att, mem, rea, dec, act_, lea]))
 
 
@@ -157,7 +162,7 @@ class WardSystem:
         perception = perceive(raw, self.replay, use_models=self.use_models); tick("Perception")
         attention = attend(perception, select_threshold=params.select_threshold); tick("Attention")
         memory = remember(attention, self.store, persist=persist, enabled=memory_enabled,
-                          source=raw.source); tick("Memory")
+                          source=raw.source, stable_delta=params.stable_delta); tick("Memory")
         reasoning = reason(memory, self.kb, self.uid, params.spike_delta, params.stable_delta); tick("Reasoning")
         # learned parameters live in long-term memory: without memory Ward also has nothing learned
         from .learning import LearningState

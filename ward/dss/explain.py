@@ -25,7 +25,7 @@ def explain(result, problem) -> dict:
     rows = []
     for other in result.runners_up:
         for k in KEYS:
-            rows.append({"versus": t.loc[other, "label"], "criterion": LABELS[k],
+            rows.append({"versus": t.loc[other, "label"], "versus_id": other, "criterion": LABELS[k],
                          "recommended": float(t.loc[rec, k]), "runner_up": float(t.loc[other, k]),
                          "contribution_gap": round(float(c.loc[rec, k] - c.loc[other, k]), 4)})
     deltas = pd.DataFrame(rows)

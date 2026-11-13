@@ -331,13 +331,15 @@ class LongTermMemory:
             return [_meal_row(r) for r in conn.execute(q)]
 
     def stable_meals(self, user_id: str, meal_type: str, before, max_rise: float = config.STABLE_DELTA,
-                     k: int = 5) -> list[dict]:
-        """Earlier meals of the same type that did NOT raise glucose (personal evidence)."""
+                     k: int | None = None) -> list[dict]:
+        """Earlier meals of the same type that did NOT raise glucose (personal evidence). Same definition as
+        Reasoning rule R10: same meal type, rise below the stable threshold, before the current meal."""
         m = meal_events.c
-        q = (select(m.meal_time, m.meal_type, m.carbs, m.foods, m.rise, m.peak, m.activity, m.source)
-             .where(m.user_id == user_id, m.meal_type == meal_type, m.meal_time < _ts(before),
-                    m.rise < max_rise, m.foods != "[]")
-             .order_by(m.meal_time.desc()).limit(k))
+        q = (select(m.meal_time, m.meal_type, m.carbs, m.foods, m.rise, m.peak, m.activity, m.mean_mets, m.source)
+             .where(m.user_id == user_id, m.meal_type == meal_type, m.meal_time < _ts(before), m.rise < max_rise)
+             .order_by(m.meal_time.desc()))
+        if k is not None:
+            q = q.limit(k)
         with self.engine.connect() as conn:
             return [_meal_row(r) for r in conn.execute(q)]
 
@@ -475,7 +477,7 @@ class MemoryResult:
 
 
 def remember(attention, store: MemoryStore, persist: bool = True, enabled: bool = True,
-             source: str = "live") -> MemoryResult:
+             source: str = "live", stable_delta: float = config.STABLE_DELTA) -> MemoryResult:
     """Store what this cycle perceived and retrieve what later stages need.
 
     Writes: earlier replayed meals (consolidation) and the current meal with its attention score.
@@ -522,7 +524,7 @@ def remember(attention, store: MemoryStore, persist: bool = True, enabled: bool 
         if meal is not None:
             # retrieval is driven by Attention: similar/stable meals are looked up for the meal it selected,
             # and for an ignored meal only the stable history (to confirm that no change is needed)
-            retrieved["stable_meals"] = ltm.stable_meals(uid, meal["meal_type"], meal["time"])
+            retrieved["stable_meals"] = ltm.stable_meals(uid, meal["meal_type"], meal["time"], max_rise=stable_delta)
             if focus_is_meal:
                 retrieved["similar_meals"] = ltm.similar_meals(uid, meal["meal_type"], meal["carbs"] or 0, meal["time"])
     else:

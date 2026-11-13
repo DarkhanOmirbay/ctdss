@@ -32,6 +32,8 @@ class DecisionResult:
     policy_weights: dict = field(default_factory=dict)
     reasons: list = field(default_factory=list)
     required: list = field(default_factory=list)
+    state: object = None                  # the LearningState used (model, acceptance, policy) — the DSS panel
+                                          # re-ranks with exactly this state, not with what was learned afterwards
 
     @property
     def perception(self):
@@ -46,15 +48,16 @@ def decide(reasoning, state, weights: dict | None = None, ratings=None, allow_bl
     if st in SAFETY:
         decision, status = SAFETY[st]
         return DecisionResult(reasoning, status, decision, proposal=None, policy_weights=policy,
-                              required=reasoning.required,
+                              required=reasoning.required, state=state,
                               reasons=[f"state {st}: safety rule overrides lifestyle coaching",
                                        "required: " + ", ".join(reasoning.required)])
     if f.get("quality_gate"):
         return DecisionResult(reasoning, "insufficient_data", "request_more_data", proposal=None, policy_weights=policy,
+                              state=state,
                               reasons=["focus item below the confidence threshold → ask the person to confirm first"])
     if not reasoning.candidates:
         return DecisionResult(reasoning, "nothing_to_decide", "no_action", proposal=None, policy_weights=policy,
-                              reasons=["no meal response or safety item selected → nothing to decide"])
+                              state=state, reasons=["no meal response or safety item selected → nothing to decide"])
     problem = dss.build_problem(reasoning, state, ratings=ratings, allow_blocked=allow_blocked, max_time=max_time)
     result = dss.evaluate(problem, policy, monte_carlo=monte_carlo)
     proposal = result.recommended
@@ -64,4 +67,4 @@ def decide(reasoning, state, weights: dict | None = None, ratings=None, allow_bl
     if not result.agreement:
         reasons.append("WSM and TOPSIS disagree on the top option — a close call")
     return DecisionResult(reasoning, "routine_eligible", decision, proposal=proposal, problem=problem, system=result,
-                          policy_weights=policy, reasons=reasons)
+                          policy_weights=policy, reasons=reasons, state=state)

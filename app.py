@@ -37,6 +37,8 @@ ALT_COLORS = {"post_meal_walk": "#2E7D32", "swap_alternative": "#1B7DB5", "food_
               "reduce_starch_portion": "#B45309", "water_instead_of_sugary_drink": "#0E7490",
               "keep_routine": "#7A8794"}
 GATE_COLORS = {"pass": "#2E7D32", "needs confirmation": "#B45309", "ignored": "#9AA5B1"}
+CRIT_COLORS = {"benefit_mgdl": "#1B7DB5", "acceptance": "#2E7D32", "evidence": "#0E7490",
+               "extra_time_min": "#D9A441", "effort": "#B45309", "risk": "#B42318"}
 STAGE_ICONS = ["👁️", "🎯", "🗄️", "🧠", "⚖️", "📤", "📈"]
 ML_AVAILABLE = bool(importlib.util.find_spec("transformers") and importlib.util.find_spec("torch"))
 
@@ -69,6 +71,33 @@ def system() -> WardSystem:
 
 def label(a: str) -> str:
     return dss.load_actions().loc[a, "label"] if a in dss.load_actions().index else a.replace("_", " ")
+
+
+def short(a: str) -> str:
+    """Short name of an alternative for chart axes and legends."""
+    return dss.load_actions().loc[a, "short"] if a in dss.load_actions().index else a.replace("_", " ")
+
+
+# compact column headers for the ranking table; the arrow is the criterion type (↑ benefit, ↓ cost)
+SHORT = {"benefit_mgdl": "↑ reduction mg/dL", "acceptance": "↑ acceptance", "evidence": "↑ evidence",
+         "extra_time_min": "↓ time min", "effort": "↓ effort", "risk": "↓ risk"}
+
+
+def walk_status(problem) -> str:
+    al = problem.alternatives
+    if "post_meal_walk" not in al.index:
+        return "not an option here"
+    return "allowed" if al.loc["post_meal_walk", "feasible"] else f"blocked ({al.loc['post_meal_walk', 'blocked_reason']})"
+
+
+def memory_view(dec) -> list[str]:
+    """What the decision looked like — used for the 'with vs without memory' comparison."""
+    pr, model = dec.problem, getattr(dec.state, "model", None)
+    swap = (pr.alternatives.loc["swap_alternative", "detail"].split(" (")[0]
+            if "swap_alternative" in pr.alternatives.index else "—")
+    return [label(dec.proposal) if dec.proposal else "—",
+            f"v{model.version} ({model.n} meals)" if model else "none — generic estimate",
+            walk_status(pr), f"{pr.matrix['evidence'].sum():.2f}", swap]
 
 
 def contract(text: str, why: str) -> None:
@@ -205,8 +234,8 @@ if run_clicked and raw is not None:
             st.error(f"The cycle stopped: {type(exc).__name__}: {exc}")
 
 # ----------------------------------------------------------------------------- header
-st.markdown(f"## 🩺 {TOPIC}")
-st.caption(f"Team: {TEAM} · Ward recommends — **you decide**.")
+st.markdown("## 🩺 Ward 2.0 · cognitive coach with decision support")
+st.caption(f"{TOPIC} · Team: {TEAM} · Ward recommends — **you decide**.")
 cycle = st.session_state.get("cycle")
 if cycle is None:
     st.info("Choose an input on the left and press **▶ Run cognitive cycle**. For the demo: **Load demo** → Run (E1) → "
@@ -244,13 +273,13 @@ with tabs[0]:
              "- **Photo / voice (optional):** ViT Food-101 classifier and Whisper tiny; without them the transcript is used.\n"
              "- **Why:** real sensor data is noisy; every step keeps quality flags instead of silently fixing data.")
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Glucose now", f"{p.glucose.get('current')} mg/dL", p.glucose.get("trend"))
-    c2.metric("Data quality", f"{p.quality['score']:.2f}", help="; ".join(p.quality["flags"]))
+    c1.metric(f"Glucose now (trend {p.glucose.get('trend')})", f"{p.glucose.get('current')} mg/dL")
+    c2.metric("Data quality (0–1)", f"{p.quality['score']:.2f}", help="; ".join(p.quality["flags"]))
     if p.meal and p.meal["response"].get("complete"):
         resp = p.meal["response"]
-        c3.metric(f"{p.meal['meal_type'].title()} rise", f"{resp['delta']:+.0f} mg/dL", f"peak {resp['peak']:.0f}")
-        c4.metric("Activity after meal", p.meal["post_meal_activity"]["level"],
-                  f"{p.meal['post_meal_activity']['mean_mets']} METs")
+        c3.metric(f"{p.meal['meal_type'].title()} rise (peak {resp['peak']:.0f})", f"{resp['delta']:+.0f} mg/dL")
+        c4.metric(f"Activity after meal ({p.meal['post_meal_activity']['mean_mets']} METs)",
+                  p.meal["post_meal_activity"]["level"])
     fig, ax = plt.subplots(figsize=(11, 3.3))
     viz.plot_glucose(p, ax=ax)
     st.pyplot(fig, width="stretch")
@@ -304,19 +333,24 @@ with tabs[1]:
     else:
         rk = a.ranking.copy()
         chart = alt.Chart(rk).mark_bar().encode(
-            x=alt.X("score:Q", scale=alt.Scale(domain=[0, 1.05]), title="importance score"),
-            y=alt.Y("item:N", sort="-x", title=None),
-            color=alt.Color("gate:N", scale=alt.Scale(domain=list(GATE_COLORS), range=list(GATE_COLORS.values()))),
+            x=alt.X("score:Q", scale=alt.Scale(domain=[0, 1], nice=False), title="importance score (dashed = threshold)"),
+            y=alt.Y("item:N", sort="-x", title=None, axis=alt.Axis(labelLimit=320)),
+            color=alt.Color("gate:N", scale=alt.Scale(domain=list(GATE_COLORS), range=list(GATE_COLORS.values())),
+                            legend=alt.Legend(orient="right", title="gate")),
             tooltip=["item", "category", "score", "confidence", "gate"])
         rule = alt.Chart(pd.DataFrame({"t": [a.threshold]})).mark_rule(strokeDash=[4, 4]).encode(x="t:Q")
-        st.altair_chart(chart + rule, width="stretch")
-        st.dataframe(rk[["rank", "item", "category", "score", "confidence", "gate"]].assign(
-            why=rk["reasons"].apply(lambda x: "; ".join(x[:3]))), hide_index=True, width="stretch")
+        st.altair_chart((chart + rule).properties(height=90 + 40 * len(rk)), width="stretch")
+        st.table(rk[["rank", "item", "category", "gate"]].assign(
+            score=rk["score"].map("{:.2f}".format), confidence=rk["confidence"].map("{:.2f}".format),
+            why=rk["reasons"].apply(lambda x: "; ".join(x))).set_index("rank"))
         if a.meal_score:
-            parts = pd.DataFrame([{"part": k, "contribution": v} for k, v in a.meal_score["parts"].items()])
+            names = {"rise": "rise", "peak": "peak above 140", "time_high": "time above 180", "speed": "speed of rise",
+                     "personal": "vs your usual", "sedentary": "no activity after"}
+            st.markdown(f"**Why the meal scores {a.meal_score['score']:.2f}** — weighted parts (weights in *Method & why*)")
+            parts = pd.DataFrame([{"part": names.get(k, k), "contribution": v} for k, v in a.meal_score["parts"].items()])
             st.altair_chart(alt.Chart(parts).mark_bar(color="#1B7DB5").encode(
-                x=alt.X("contribution:Q", title="contribution to the meal score"), y=alt.Y("part:N", sort="-x", title=None)),
-                width="stretch")
+                x=alt.X("contribution:Q", title="contribution to the meal score"),
+                y=alt.Y("part:N", sort="-x", title=None, axis=alt.Axis(labelLimit=320))), width="stretch")
 
 
 # ----------------------------------------------------------------------------- 3 Memory
@@ -337,12 +371,21 @@ with tabs[2]:
     left, right = st.columns(2)
     with left:
         st.markdown("**Retrieved for this cycle**")
-        st.write("Barriers:", m.retrieved.get("barriers") or "none")
-        st.write("Feedback history:", m.retrieved.get("action_feedback") or "none")
+        bars = m.retrieved.get("barriers") or {}
+        st.markdown("Barriers: " + ("; ".join(f"**{k.split(':', 1)[-1]}** ({v})" for k, v in bars.items()) or "none"))
+        fbk = m.retrieved.get("action_feedback") or {}
+        st.markdown("Feedback history: " + ("; ".join(
+            f"{label(a) if a else 'no action'}: " + ", ".join(f"{resp} {n}×" for resp, n in h.items())
+            for a, h in fbk.items()) or "none"))
         sm = pd.DataFrame(m.retrieved.get("stable_meals", []))
-        st.write(f"Stable meals of this type: {len(sm)}")
+        st.markdown(f"Stable meals of this type (rise < {run_params.stable_delta:.0f} mg/dL): **{len(sm)}**")
         if len(sm):
-            st.dataframe(sm[["meal_time", "meal_type", "carbs", "foods", "rise"]].astype(str), hide_index=True, width="stretch")
+            view = sm.assign(meal_time=pd.to_datetime(sm["meal_time"]).dt.strftime("%a %d %b %H:%M"),
+                             foods=sm["foods"].apply(lambda fs: ", ".join(fs) if fs else "—"))
+            st.dataframe(view[["meal_time", "carbs", "rise", "mean_mets", "foods"]], hide_index=True, width="stretch",
+                         column_config={"meal_time": "meal", "carbs": st.column_config.NumberColumn("carbs g", format="%.0f"),
+                                        "rise": st.column_config.NumberColumn("rise mg/dL", format="%+.0f"),
+                                        "mean_mets": st.column_config.NumberColumn("METs after", format="%.1f")})
         st.markdown("**Written:** " + ("; ".join(m.written) or "nothing new"))
     with right:
         st.markdown("**Same input, with vs without long-term memory**")
@@ -351,18 +394,10 @@ with tabs[2]:
                 st.session_state["blind"] = (cycle, s.counterfactual(cycle.raw, params=run_params, memory_enabled=False))
             blind = st.session_state["blind"][1]
             if blind.decision.problem is not None:
-                cmp = pd.DataFrame({
-                    "with memory": [label(d.proposal or "—") if d.proposal else "—",
-                                    "blocked" if not d.problem.alternatives.loc["post_meal_walk", "feasible"] else "allowed"
-                                    if "post_meal_walk" in d.problem.alternatives.index else "—",
-                                    f"{d.problem.matrix['evidence'].sum():.2f}",
-                                    d.problem.alternatives.loc["swap_alternative", "detail"] if "swap_alternative" in d.problem.alternatives.index else "—"],
-                    "without memory": [label(blind.decision.proposal) if blind.decision.proposal else "—",
-                                       "blocked" if "post_meal_walk" in blind.decision.problem.alternatives.index and not blind.decision.problem.alternatives.loc["post_meal_walk", "feasible"] else "allowed",
-                                       f"{blind.decision.problem.matrix['evidence'].sum():.2f}",
-                                       blind.decision.problem.alternatives.loc["swap_alternative", "detail"] if "swap_alternative" in blind.decision.problem.alternatives.index else "—"]},
-                    index=["system proposal", "walk after this meal", "total personal evidence", "swap plan"])
-                st.dataframe(cmp, width="stretch")
+                cmp = pd.DataFrame({"with memory": memory_view(d), "without memory": memory_view(blind.decision)},
+                                   index=["system proposal", "personal rise model", "walk after this meal",
+                                          "personal evidence (sum)", "swap plan"])
+                st.table(cmp)
                 st.caption("Without memory Ward has no barriers, no personal evidence and nothing learned.")
         with st.expander("Working memory snapshot"):
             st.json(m.working, expanded=False)
@@ -384,22 +419,33 @@ with tabs[3]:
              "- **Outputs for the DSS:** alternatives (R8), constraints from stored barriers (R9), personal evidence from "
              "memory (R10), safety risk (R11).\n"
              "- **Why:** explainable, testable inference; every conclusion has a visible reason.")
-    left, right = st.columns([1, 1.25])
+    left, right = st.columns([1.15, 1], gap="large")
     with left:
-        st.markdown(f"**State:** `{r.state or 'none'}`")
+        st.markdown(f"**Inference trace** · state `{r.state or 'none'}`")
         for f in r.fired:
             st.markdown(f"**{f['step']}. {f['rule']} {f['name']}** — {f['because']}")
-        if r.blocked:
-            st.warning("Constraints: " + "; ".join(f"{label(k)}: {v}" for k, v in r.blocked.items()))
         with st.expander("All rules"):
             st.dataframe(rules_table(), hide_index=True, width="stretch")
     with right:
-        nodes, edges, foods = viz.highlight_for(r, s.kb, d.proposal)
-        fig, ax = plt.subplots(figsize=(13, 8))
-        viz.draw_knowledge_graph(viz.knowledge_subgraph(s.kb, foods), nodes, edges, ax=ax,
-                                 title="Knowledge graph — red = the path behind this decision")
-        st.pyplot(fig, width="stretch")
-        plt.close(fig)
+        st.markdown("**Handed to Decision-making**")
+        if r.candidates:
+            st.dataframe(pd.DataFrame([{
+                "alternative (R8)": label(k),
+                "constraint (R9)": r.blocked.get(k, "—"),
+                "evidence (R10)": round(float(r.evidence.get(k, {}).get("score", 0.0)), 2),
+                "risk (R11)": round(float(r.risk.get(k, 0.0)), 2)} for k in r.candidates]),
+                hide_index=True, width="stretch")
+            st.caption("Evidence = earlier stable meals that support the change; risk = walking while glucose is low "
+                       "and falling.")
+        else:
+            st.info("No lifestyle alternatives: " + ("safety state — " + ", ".join(r.required) if r.required
+                                                    else "nothing to decide for this input."))
+    nodes, edges, foods = viz.highlight_for(r, s.kb, d.proposal)
+    fig, ax = plt.subplots(figsize=(16, 7.5))
+    viz.draw_knowledge_graph(viz.knowledge_subgraph(s.kb, foods), nodes, edges, ax=ax,
+                             title="Knowledge graph — red = the path behind this decision")
+    st.pyplot(fig, width="stretch")
+    plt.close(fig)
 
 
 # ----------------------------------------------------------------------------- 5 Decision-making + DSS
@@ -414,13 +460,14 @@ with tabs[4]:
              "is computed as a cross-check, AHP can set the weights, Monte Carlo tests robustness.")
     box = st.container(border=True)
     if d.status != "routine_eligible":
-        box.error(f"**System decision: {d.decision.replace('_', ' ')}** — " + " · ".join(d.reasons))
+        box.error(f"**System decision: {d.decision.replace('_', ' ')}** — " + " · ".join(x.replace("_", " ") for x in d.reasons))
         box.markdown(f"_{cycle.action.message}_")
         if d.status in ("safety_alert", "confirmation_required"):
             st.info("The lifestyle DSS is paused: safety comes first. Run a routine scenario (E1–E3 or a logged meal) to use it.")
     else:
-        box.success(f"**System decision: {d.decision.replace('_', ' ')}** → proposes **{label(d.proposal)}**  \n"
-                    + d.reasons[1])
+        box.success(f"**System decision (Ward's own choice): {d.decision.replace('_', ' ')}** → proposes "
+                    f"**{label(d.proposal)}** · WSM {d.system.table.loc[d.proposal, 'wsm']:.2f} with Ward's policy "
+                    f"weights  \n{d.reasons[0]}" + ("" if d.system.agreement else " · TOPSIS disagrees — a close call"))
 
     @st.fragment
     def dss_panel():
@@ -437,12 +484,14 @@ with tabs[4]:
         left, right = st.columns([1, 1.6], gap="large")
         with left:
             st.markdown("**Your priorities (weights)**")
-            presets = {"Ward's policy": policy, "Effect first": {**{k: 5 for k in dss.KEYS}, "benefit_mgdl": 60},
-                       "Easy to do": {**{k: 5 for k in dss.KEYS}, "effort": 45, "extra_time_min": 30},
-                       "Equal": {k: 1 for k in dss.KEYS}}
+            presets = {"Policy": (policy, "Ward's policy weights (learned from your earlier choices)"),
+                       "Effect": ({**{k: 5 for k in dss.KEYS}, "benefit_mgdl": 60}, "Glucose effect first"),
+                       "Easy": ({**{k: 5 for k in dss.KEYS}, "effort": 45, "extra_time_min": 30},
+                                "Easy to do: low effort and little extra time"),
+                       "Equal": ({k: 1 for k in dss.KEYS}, "All six criteria equally important")}
             pcols = st.columns(len(presets))
-            for col, (name, w) in zip(pcols, presets.items()):
-                if col.button(name, key=f"preset_{name}", width="stretch"):
+            for col, (name, (w, tip)) in zip(pcols, presets.items()):
+                if col.button(name, key=f"preset_{name}", width="stretch", help=tip):
                     tot = sum(w.values())
                     for k in dss.KEYS:
                         st.session_state[f"w_{k}"] = int(round(100 * w[k] / tot))
@@ -485,53 +534,72 @@ with tabs[4]:
                 edited = st.data_editor(cat, key=f"ratings_{ck}", disabled=["label"], width="stretch",
                                         column_config={"effort": st.column_config.NumberColumn(min_value=0, max_value=10, step=1),
                                                        "extra_time_min": st.column_config.NumberColumn(min_value=0, max_value=120, step=5)})
-        state = load_state(s.ltm, s.uid, feedback_learning=cycle.flags.get("feedback_learning", True)) \
-            if cycle.flags.get("memory_enabled", True) else None
-        if state is None:
-            from ward.learning import LearningState
-            state = LearningState(feedback_learning=False)
-        prob = dss.build_problem(r, state, ratings=edited[["extra_time_min", "effort"]], allow_blocked=allow,
+        # exactly the learned state Decision-making used for this cycle (not what Learning changed afterwards)
+        prob = dss.build_problem(r, d.state, ratings=edited[["extra_time_min", "effort"]], allow_blocked=allow,
                                  max_time=None if limit >= 30 else limit)
         result = dss.evaluate(prob, weights)
-        with right:
-            if result.recommended is None:
+        if result.recommended is None:
+            with right:
                 st.error("No feasible alternative under these constraints — relax a constraint on the left.")
-                return
+            return
+        t = result.table.sort_values("wsm", ascending=False)
+        order = [short(k) for k in t.index]
+        alt_scale = alt.Scale(domain=order, range=[ALT_COLORS.get(k, "#7A8794") for k in t.index])
+        crit_scale = alt.Scale(domain=list(SHORT.values()), range=list(CRIT_COLORS.values()))
+        with right:
             st.success(f"**Recommended for you: {label(result.recommended)}**  \n{result.explanation['sentence']}")
-            t = result.table.sort_values("wsm", ascending=False)
+            st.markdown("**Ranking — what each criterion adds to the score**")
             contrib = result.contributions.loc[t.index].reset_index(names="action").melt(
                 id_vars="action", var_name="criterion", value_name="contribution")
-            contrib["alternative"] = contrib["action"].map(label)
-            contrib["criterion"] = contrib["criterion"].map(dss.LABELS)
+            contrib["alternative"] = contrib["action"].map(short)
+            contrib["criterion"] = contrib["criterion"].map(SHORT)
             st.altair_chart(alt.Chart(contrib).mark_bar().encode(
-                x=alt.X("sum(contribution):Q", title="WSM score = sum of weight × utility"),
-                y=alt.Y("alternative:N", sort=[label(x) for x in t.index], title=None),
-                color=alt.Color("criterion:N", title="criterion"),
-                tooltip=["alternative", "criterion", alt.Tooltip("contribution:Q", format=".3f")]).properties(height=230),
-                width="stretch")
-            show = t[["label"] + dss.KEYS + ["wsm", "topsis", "wsm_rank", "topsis_rank"]].rename(
-                columns={**dss.LABELS, "label": "alternative", "wsm": "WSM", "topsis": "TOPSIS",
-                         "wsm_rank": "rank", "topsis_rank": "TOPSIS rank"})
-            st.dataframe(show, hide_index=True, width="stretch",
-                         column_config={"WSM": st.column_config.ProgressColumn(min_value=0, max_value=1, format="%.2f")})
-            if len(result.blocked):
-                st.caption("Not ranked: " + "; ".join(f"{row.label} ({row.blocked_reason})" for row in result.blocked.itertuples()))
-            if not result.agreement:
-                st.warning("TOPSIS ranks another option first — a close call.")
-            g1, g2 = st.columns(2)
-            with g1:
+                x=alt.X("sum(contribution):Q", title="WSM score = Σ weight × utility"),
+                y=alt.Y("alternative:N", sort=order, title=None, axis=alt.Axis(labelLimit=220)),
+                color=alt.Color("criterion:N", sort=list(SHORT.values()), scale=crit_scale,
+                                legend=alt.Legend(orient="right", title=None, labelLimit=220)),
+                tooltip=["alternative", "criterion", alt.Tooltip("contribution:Q", format=".3f")]).properties(
+                height=40 * len(t)), width="stretch")
+            deltas = result.explanation["deltas"]
+            if len(deltas):
                 st.markdown("**Why not the runners-up?**")
-                deltas = result.explanation["deltas"]
-                if len(deltas):
-                    pv = deltas.pivot_table(index="criterion", columns="versus", values="contribution_gap").round(3)
-                    st.dataframe(pv, width="stretch")
-                    st.caption("Positive = the recommendation gains more on that criterion.")
-            with g2:
-                st.markdown("**Robustness (Monte Carlo, 2 000 draws)**")
-                pb = pd.DataFrame({"alternative": [label(k) for k in result.p_best], "P(best)": list(result.p_best.values())})
-                st.altair_chart(alt.Chart(pb).mark_bar(color="#6A4C93").encode(
-                    x=alt.X("P(best):Q", scale=alt.Scale(domain=[0, 1])), y=alt.Y("alternative:N", sort="-x", title=None)),
-                    width="stretch")
+                gap = deltas.assign(criterion=deltas["criterion"].map({v: SHORT[k] for k, v in dss.LABELS.items()}),
+                                    versus="vs " + deltas["versus_id"].map(short))
+                bars = alt.Chart(gap).mark_bar().encode(
+                    x=alt.X("contribution_gap:Q", title=f"score {short(result.recommended).lower()} gains (+) or loses (−)"),
+                    y=alt.Y("criterion:N", sort=list(SHORT.values()), title=None, axis=alt.Axis(labelLimit=220)),
+                    yOffset=alt.YOffset("versus:N", sort=["vs " + short(k) for k in result.runners_up]),
+                    color=alt.Color("versus:N", title=None, sort=["vs " + short(k) for k in result.runners_up],
+                                    scale=alt.Scale(range=["#1F3A5F", "#9AA5B1"]),
+                                    legend=alt.Legend(orient="right", labelLimit=220)),
+                    tooltip=["versus", "criterion", alt.Tooltip("recommended:Q", title="recommended value", format=".2f"),
+                             alt.Tooltip("runner_up:Q", title="runner-up value", format=".2f"),
+                             alt.Tooltip("contribution_gap:Q", title="score gap", format=".3f")])
+                zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#5F6B7A").encode(x="x:Q")
+                st.altair_chart((bars + zero).properties(height=230), width="stretch")
+
+        st.markdown("**Ranking table** — raw values of the six criteria, WSM score and the TOPSIS cross-check")
+        show = t[["wsm_rank"] + dss.KEYS + ["wsm", "topsis", "topsis_rank"]].rename(
+            columns={**SHORT, "wsm": "WSM", "topsis": "TOPSIS", "wsm_rank": "#", "topsis_rank": "TOPSIS #"})
+        show.insert(1, "alternative", [short(k) for k in t.index])
+        st.dataframe(show, hide_index=True, width="stretch", column_config={
+            "#": st.column_config.NumberColumn(width=40),
+            "alternative": st.column_config.TextColumn(width=130),
+            "WSM": st.column_config.ProgressColumn(min_value=0, max_value=1, format="%.2f", width=110),
+            "TOPSIS": st.column_config.NumberColumn(format="%.2f"),
+            SHORT["benefit_mgdl"]: st.column_config.NumberColumn(format="%.1f", help=dss.CRITERIA[0]["source"]),
+            SHORT["acceptance"]: st.column_config.NumberColumn(format="%.2f", help=dss.CRITERIA[1]["source"]),
+            SHORT["evidence"]: st.column_config.NumberColumn(format="%.2f", help=dss.CRITERIA[2]["source"]),
+            SHORT["extra_time_min"]: st.column_config.NumberColumn(format="%.0f", help=dss.CRITERIA[3]["source"]),
+            SHORT["effort"]: st.column_config.NumberColumn(format="%.0f", help=dss.CRITERIA[4]["source"]),
+            SHORT["risk"]: st.column_config.NumberColumn(format="%.1f", help=dss.CRITERIA[5]["source"])})
+        st.caption("↑ benefit criterion (more is better) · ↓ cost criterion (less is better)"
+                   + ("" if result.agreement else " · **TOPSIS ranks another option first — a close call.**")
+                   + ("  \nNot ranked: " + "; ".join(f"{row.label} ({row.blocked_reason})"
+                                                     for row in result.blocked.itertuples()) if len(result.blocked) else ""))
+
+        g1, g2 = st.columns([1.45, 1], gap="large")
+        with g1:
             st.markdown("**Sensitivity: change one weight, keep the others' proportions**")
             crit = st.selectbox("Criterion", dss.KEYS, format_func=lambda k: dss.LABELS[k], key=f"sens_{ck}")
             j = dss.KEYS.index(crit)
@@ -540,31 +608,49 @@ with tabs[4]:
             wv = dss.weights_vector(weights)
             av, bv = dss.mcda.wsm_lines(X, wv, dss.BENEFIT, j)
             tt = np.linspace(0, 1, 51)
-            lines = pd.DataFrame([{"weight": float(x), "alternative": label(ids[i]), "WSM": float(av[i] + bv[i] * x)}
+            lines = pd.DataFrame([{"weight": float(x), "alternative": short(ids[i]), "WSM": float(av[i] + bv[i] * x)}
                                   for i in range(len(ids)) for x in tt])
-            base = alt.Chart(lines).mark_line().encode(x=alt.X("weight:Q", title=f"weight of {dss.LABELS[crit].lower()}"),
-                                                        y="WSM:Q", color="alternative:N")
-            now = alt.Chart(pd.DataFrame({"w": [wv[j]]})).mark_rule(strokeDash=[4, 4]).encode(x="w:Q")
-            st.altair_chart(base + now, width="stretch")
+            base = alt.Chart(lines).mark_line(strokeWidth=2.5).encode(
+                x=alt.X("weight:Q", title=f"weight of {dss.LABELS[crit].lower()}", axis=alt.Axis(format="%")),
+                y=alt.Y("WSM:Q", title="WSM score"),
+                color=alt.Color("alternative:N", scale=alt_scale, title=None,
+                                legend=alt.Legend(orient="right", labelLimit=220)),
+                tooltip=["alternative", alt.Tooltip("weight:Q", format=".0%"), alt.Tooltip("WSM:Q", format=".2f")])
+            now = alt.Chart(pd.DataFrame({"w": [wv[j]]})).mark_rule(strokeDash=[4, 4], color="#1F3A5F").encode(x="w:Q")
+            st.altair_chart((base + now).properties(height=260), width="stretch")
             thr = result.thresholds.get(crit, [])
-            st.caption("Leader changes at: " + (", ".join(f"{x['t']:.0%} ({label(x['from'])} → {label(x['to'])})" for x in thr)
-                                                if thr else "never — the leader is stable for this criterion")
-                       + f" · current weight {wv[j]:.0%}")
-            with st.expander("Method details & data sources"):
-                st.markdown(
-                    "**WSM:** S_i = Σ_j w_j · u_ij with min–max utilities u (best = 1, worst = 0; constant criterion = 0.5). "
-                    "Min–max is used because several criteria are exactly 0 (time, risk, keep-routine benefit), where the "
-                    "lecture's ratio normalisation (min/x) is undefined.  \n**TOPSIS:** vector normalisation, weighted, "
-                    "distance to the ideal and anti-ideal, C = D⁻/(D⁺ + D⁻).  \n**Monte Carlo:** expected reduction drawn "
-                    "from a triangular distribution (model ± 50 %, food-order literature range), acceptance from its Beta "
-                    "posterior.  \n**Sensitivity:** WSM is linear in one weight when the others keep their proportions, "
-                    "so thresholds are exact line intersections (Lecture 7).")
-                src = prob.alternatives[["label", "detail", "basis", "evidence_examples"]].rename(
-                    columns={"label": "alternative", "detail": "plan", "basis": "estimate basis", "evidence_examples": "evidence"})
-                st.dataframe(src, hide_index=True, width="stretch")
-                st.dataframe(pd.DataFrame(dss.CRITERIA)[["label", "unit", "direction", "source"]], hide_index=True,
-                             width="stretch")
-            st.markdown("---")
+            st.caption("Dashed line = current weight " + f"{wv[j]:.0%}. Leader changes at: "
+                       + (", ".join(f"**{x['t']:.0%}** ({short(x['from'])} → {short(x['to'])})" for x in thr)
+                          if thr else "never — the leader is stable for this criterion"))
+        with g2:
+            st.markdown("**Robustness (Monte Carlo, 2 000 draws)**")
+            pb = pd.DataFrame({"alternative": [short(k) for k in result.p_best], "P(best)": list(result.p_best.values())})
+            st.altair_chart(alt.Chart(pb).mark_bar().encode(
+                x=alt.X("P(best):Q", scale=alt.Scale(domain=[0, 1]), title="probability of ranking first",
+                        axis=alt.Axis(format="%")),
+                y=alt.Y("alternative:N", sort="-x", title=None, axis=alt.Axis(labelLimit=220)),
+                color=alt.Color("alternative:N", scale=alt_scale, legend=None),
+                tooltip=["alternative", alt.Tooltip("P(best):Q", format=".0%")]).properties(height=40 * len(pb)),
+                width="stretch")
+            st.caption("Expected reduction (triangular) and acceptance (Beta) are drawn from their uncertainty; "
+                       "the weights stay yours.")
+
+        with st.expander("Method details & data sources"):
+            st.markdown(
+                "**WSM:** S_i = Σ_j w_j · u_ij with min–max utilities u (best = 1, worst = 0; constant criterion = 0.5). "
+                "Min–max is used because several criteria are exactly 0 (time, risk, keep-routine benefit), where the "
+                "lecture's ratio normalisation (min/x) is undefined.  \n**TOPSIS:** vector normalisation, weighted, "
+                "distance to the ideal and anti-ideal, C = D⁻/(D⁺ + D⁻).  \n**Monte Carlo:** expected reduction drawn "
+                "from a triangular distribution (model ± 50 %, food-order literature range), acceptance from its Beta "
+                "posterior.  \n**Sensitivity:** WSM is linear in one weight when the others keep their proportions, "
+                "so thresholds are exact line intersections (Lecture 7).")
+            src = prob.alternatives[["label", "detail", "basis", "evidence_examples"]].rename(
+                columns={"label": "alternative", "detail": "plan", "basis": "estimate basis", "evidence_examples": "evidence"})
+            st.dataframe(src, hide_index=True, width="stretch")
+            st.dataframe(pd.DataFrame(dss.CRITERIA)[["label", "unit", "direction", "source"]], hide_index=True,
+                         width="stretch")
+
+        with st.container(border=True):
             st.markdown("**Your decision** — Ward supports the choice; it does not make it for you.")
             options = list(t.index)
             choice = st.radio("Choose the action you will do", options, index=options.index(result.recommended),
@@ -708,8 +794,8 @@ with tabs[7]:
         ev = evaluation_results()
         k1, k2, k3, k4 = st.columns(4)
         k1.metric("Scenario tests passed", f"{int(ev['suite']['pass'].sum())}/{len(ev['suite'])}")
-        k2.metric("Rise model error (one step ahead)", f"{ev['model']['one_step_mae']} mg/dL",
-                  f"{ev['model']['one_step_mae'] - ev['model']['baseline_mae']:+.1f} vs mean", delta_color="inverse")
+        k2.metric(f"Rise model error, one step ahead (mean: {ev['model']['baseline_mae']})",
+                  f"{ev['model']['one_step_mae']} mg/dL")
         k3.metric("Lecture 7 checks", f"{int(ev['lecture7']['match'].sum())}/{len(ev['lecture7'])}")
         k4.metric("WSM–TOPSIS agreement (E3)", f"{ev['agreement']['E3']:.0%}")
         st.dataframe(ev["suite"], hide_index=True, width="stretch")

@@ -86,6 +86,27 @@ def test_memory_changes_the_dss(demo):
     assert with_mem.alternatives.loc["swap_alternative", "detail"] != without.alternatives.loc["swap_alternative", "detail"]
 
 
+def test_memory_stable_meals_match_reasoning_evidence(demo):
+    """Memory retrieves exactly the stable meals that Reasoning (R10) counts as personal evidence."""
+    _, cycles, _ = demo
+    e3 = cycles["E3"]
+    log, f = e3.memory.retrieved["meal_log"], e3.reasoning.facts
+    stable = log[(log["meal_type"] == f["meal_type"]) & (log["rise"] < f["stable_delta"])]
+    assert len(e3.memory.retrieved["stable_meals"]) == len(stable) > 0
+
+
+def test_reranking_uses_the_decision_time_state(demo):
+    """Learning runs after Decision-making; the DSS panel must re-rank with the state the decision used."""
+    from ward import dss
+    from ward.learning import load_state
+    system, cycles, _ = demo
+    d = cycles["E1"].decision
+    again = dss.evaluate(dss.build_problem(d.reasoning, d.state), d.policy_weights, monte_carlo=False)
+    assert again.recommended == d.proposal
+    assert again.table["benefit_mgdl"].equals(d.system.table["benefit_mgdl"])
+    assert d.state.model.version < load_state(system.ltm, system.uid).model.version   # learning moved on since
+
+
 # ---------------------------------------------------------------- T4 Reasoning shows its steps
 def test_reasoning_trace(demo):
     _, cycles, _ = demo

@@ -1,0 +1,622 @@
+{
+  "snapshot": "2026-07-01",
+  "club": {
+    "club": "Bologna Football Club 1909",
+    "formation": "4-2-3-1",
+    "games": 38,
+    "formation_fallback": false,
+    "goals_for_pg": 1.2894736842105263,
+    "goals_against_pg": 1.2105263157894737,
+    "points_pg": 1.4736842105263157
+  },
+  "line": "Central midfield",
+  "budget_m": 10.0,
+  "max_age": 26,
+  "min_share": 0.5,
+  "needs": [
+    {
+      "line": "Goalkeeper",
+      "starters_needed": 1,
+      "regulars": 2,
+      "regulars_aged_30_plus": 1,
+      "contracts_to_mid_2027": 1,
+      "avg_age_regulars": 30.9,
+      "on_gd90_vs_team": -0.17,
+      "need_score": 3.0
+    },
+    {
+      "line": "Central midfield",
+      "starters_needed": 2,
+      "regulars": 4,
+      "regulars_aged_30_plus": 1,
+      "contracts_to_mid_2027": 1,
+      "avg_age_regulars": 29.1,
+      "on_gd90_vs_team": 0.01,
+      "need_score": 2.0
+    },
+    {
+      "line": "Centre-back",
+      "starters_needed": 2,
+      "regulars": 2,
+      "regulars_aged_30_plus": 0,
+      "contracts_to_mid_2027": 1,
+      "avg_age_regulars": 27.7,
+      "on_gd90_vs_team": 0.02,
+      "need_score": 1.0
+    },
+    {
+      "line": "Attacking midfield / wing",
+      "starters_needed": 3,
+      "regulars": 4,
+      "regulars_aged_30_plus": 0,
+      "contracts_to_mid_2027": 1,
+      "avg_age_regulars": 26.3,
+      "on_gd90_vs_team": -0.02,
+      "need_score": 1.0
+    },
+    {
+      "line": "Full-back",
+      "starters_needed": 2,
+      "regulars": 2,
+      "regulars_aged_30_plus": 0,
+      "contracts_to_mid_2027": 0,
+      "avg_age_regulars": 26.7,
+      "on_gd90_vs_team": -0.15,
+      "need_score": 0.0
+    },
+    {
+      "line": "Centre-forward",
+      "starters_needed": 1,
+      "regulars": 1,
+      "regulars_aged_30_plus": 0,
+      "contracts_to_mid_2027": 0,
+      "avg_age_regulars": 21.8,
+      "on_gd90_vs_team": -0.08,
+      "need_score": 0.0
+    }
+  ],
+  "candidates": [
+    {
+      "player_id": 541448,
+      "name": "Oisin McEntee",
+      "fee_m": 0.5,
+      "age": 25.5,
+      "growth_pct": 53.7,
+      "risk_pct": 62.9,
+      "topsis": 0.7482,
+      "wsm_rank": 5
+    },
+    {
+      "player_id": 606526,
+      "name": "Nikolay Titkov",
+      "fee_m": 1.2,
+      "age": 25.9,
+      "growth_pct": 21.9,
+      "risk_pct": 55.6,
+      "topsis": 0.678,
+      "wsm_rank": 4
+    },
+    {
+      "player_id": 394018,
+      "name": "Lukas Fadinger",
+      "fee_m": 0.35,
+      "age": 25.8,
+      "growth_pct": 41.1,
+      "risk_pct": 65.9,
+      "topsis": 0.6705,
+      "wsm_rank": 8
+    },
+    {
+      "player_id": 572051,
+      "name": "Tobias Sommer",
+      "fee_m": 1.5,
+      "age": 24.6,
+      "growth_pct": 24.2,
+      "risk_pct": 49.0,
+      "topsis": 0.6412,
+      "wsm_rank": 1
+    },
+    {
+      "player_id": 775981,
+      "name": "Arthur Piedfort",
+      "fee_m": 4.0,
+      "age": 21.4,
+      "growth_pct": 46.5,
+      "risk_pct": 56.1,
+      "topsis": 0.6295,
+      "wsm_rank": 14
+    },
+    {
+      "player_id": 431708,
+      "name": "Maksim Petrov",
+      "fee_m": 2.8,
+      "age": 25.4,
+      "growth_pct": 9.8,
+      "risk_pct": 49.3,
+      "topsis": 0.625,
+      "wsm_rank": 3
+    },
+    {
+      "player_id": 941418,
+      "name": "Denil Castillo",
+      "fee_m": 7.0,
+      "age": 22.3,
+      "growth_pct": 42.8,
+      "risk_pct": 40.1,
+      "topsis": 0.6233,
+      "wsm_rank": 11
+    },
+    {
+      "player_id": 653725,
+      "name": "Tika de Jonge",
+      "fee_m": 1.8,
+      "age": 23.3,
+      "growth_pct": 31.9,
+      "risk_pct": 61.5,
+      "topsis": 0.6161,
+      "wsm_rank": 25
+    },
+    {
+      "player_id": 671682,
+      "name": "Thomas Claes",
+      "fee_m": 1.5,
+      "age": 22.3,
+      "growth_pct": 62.4,
+      "risk_pct": 64.8,
+      "topsis": 0.6143,
+      "wsm_rank": 10
+    },
+    {
+      "player_id": 530851,
+      "name": "Franco Tongya",
+      "fee_m": 2.0,
+      "age": 24.3,
+      "growth_pct": 23.4,
+      "risk_pct": 56.0,
+      "topsis": 0.6123,
+      "wsm_rank": 18
+    }
+  ],
+  "reduced_budget": [
+    {
+      "player_id": 541448,
+      "name": "Oisin McEntee",
+      "fee_m": 0.5,
+      "age": 25.5,
+      "growth_pct": 53.7,
+      "risk_pct": 62.9,
+      "topsis": 0.7571,
+      "wsm_rank": 2
+    },
+    {
+      "player_id": 606526,
+      "name": "Nikolay Titkov",
+      "fee_m": 1.2,
+      "age": 25.9,
+      "growth_pct": 21.9,
+      "risk_pct": 55.6,
+      "topsis": 0.6834,
+      "wsm_rank": 3
+    },
+    {
+      "player_id": 394018,
+      "name": "Lukas Fadinger",
+      "fee_m": 0.35,
+      "age": 25.8,
+      "growth_pct": 41.1,
+      "risk_pct": 65.9,
+      "topsis": 0.6779,
+      "wsm_rank": 6
+    },
+    {
+      "player_id": 572051,
+      "name": "Tobias Sommer",
+      "fee_m": 1.5,
+      "age": 24.6,
+      "growth_pct": 24.2,
+      "risk_pct": 49.0,
+      "topsis": 0.6398,
+      "wsm_rank": 1
+    },
+    {
+      "player_id": 431708,
+      "name": "Maksim Petrov",
+      "fee_m": 2.8,
+      "age": 25.4,
+      "growth_pct": 9.8,
+      "risk_pct": 49.3,
+      "topsis": 0.616,
+      "wsm_rank": 4
+    },
+    {
+      "player_id": 633850,
+      "name": "Artur Ryabov",
+      "fee_m": 1.2,
+      "age": 25.9,
+      "growth_pct": 10.9,
+      "risk_pct": 55.4,
+      "topsis": 0.6157,
+      "wsm_rank": 9
+    },
+    {
+      "player_id": 653725,
+      "name": "Tika de Jonge",
+      "fee_m": 1.8,
+      "age": 23.3,
+      "growth_pct": 31.9,
+      "risk_pct": 61.5,
+      "topsis": 0.6127,
+      "wsm_rank": 23
+    },
+    {
+      "player_id": 694039,
+      "name": "Nils Rossen",
+      "fee_m": 0.7,
+      "age": 21.9,
+      "growth_pct": 48.0,
+      "risk_pct": 72.0,
+      "topsis": 0.6106,
+      "wsm_rank": 22
+    },
+    {
+      "player_id": 671682,
+      "name": "Thomas Claes",
+      "fee_m": 1.5,
+      "age": 22.3,
+      "growth_pct": 62.4,
+      "risk_pct": 64.8,
+      "topsis": 0.6097,
+      "wsm_rank": 8
+    },
+    {
+      "player_id": 530851,
+      "name": "Franco Tongya",
+      "fee_m": 2.0,
+      "age": 24.3,
+      "growth_pct": 23.4,
+      "risk_pct": 56.0,
+      "topsis": 0.6073,
+      "wsm_rank": 13
+    }
+  ],
+  "risk_weight_45pct": [
+    {
+      "player_id": 432403,
+      "name": "Rihito Yamamoto",
+      "fee_m": 7.0,
+      "age": 24.6,
+      "growth_pct": 22.7,
+      "risk_pct": 29.6,
+      "topsis": 0.6414,
+      "wsm_rank": 4
+    },
+    {
+      "player_id": 412941,
+      "name": "Thomas van den Belt",
+      "fee_m": 4.5,
+      "age": 25.0,
+      "growth_pct": 17.3,
+      "risk_pct": 37.4,
+      "topsis": 0.6409,
+      "wsm_rank": 9
+    },
+    {
+      "player_id": 662242,
+      "name": "Rassoul Ndiaye",
+      "fee_m": 8.0,
+      "age": 24.6,
+      "growth_pct": 18.0,
+      "risk_pct": 16.8,
+      "topsis": 0.635,
+      "wsm_rank": 1
+    },
+    {
+      "player_id": 941418,
+      "name": "Denil Castillo",
+      "fee_m": 7.0,
+      "age": 22.3,
+      "growth_pct": 42.8,
+      "risk_pct": 40.1,
+      "topsis": 0.6317,
+      "wsm_rank": 13
+    },
+    {
+      "player_id": 405670,
+      "name": "Yannik Engelhardt",
+      "fee_m": 7.0,
+      "age": 25.4,
+      "growth_pct": 1.6,
+      "risk_pct": 16.7,
+      "topsis": 0.6223,
+      "wsm_rank": 2
+    },
+    {
+      "player_id": 624037,
+      "name": "Joris Chotard",
+      "fee_m": 7.0,
+      "age": 24.8,
+      "growth_pct": 15.8,
+      "risk_pct": 18.5,
+      "topsis": 0.6187,
+      "wsm_rank": 3
+    },
+    {
+      "player_id": 655021,
+      "name": "Kamiel Van De Perre",
+      "fee_m": 8.0,
+      "age": 22.4,
+      "growth_pct": 29.8,
+      "risk_pct": 32.7,
+      "topsis": 0.6073,
+      "wsm_rank": 18
+    },
+    {
+      "player_id": 564305,
+      "name": "Michel Adopo",
+      "fee_m": 7.0,
+      "age": 25.9,
+      "growth_pct": 7.0,
+      "risk_pct": 16.8,
+      "topsis": 0.6061,
+      "wsm_rank": 5
+    },
+    {
+      "player_id": 504245,
+      "name": "Fredrik Hammar",
+      "fee_m": 3.0,
+      "age": 25.3,
+      "growth_pct": 10.8,
+      "risk_pct": 37.9,
+      "topsis": 0.6023,
+      "wsm_rank": 7
+    },
+    {
+      "player_id": 566615,
+      "name": "Mikael Egill Ellertsson",
+      "fee_m": 6.0,
+      "age": 24.3,
+      "growth_pct": 17.6,
+      "risk_pct": 25.4,
+      "topsis": 0.5959,
+      "wsm_rank": 11
+    }
+  ],
+  "weights": [
+    0.22978107516636445,
+    0.06958998725465176,
+    0.12053339362312747,
+    0.12053339362312747,
+    0.22978107516636445,
+    0.22978107516636445
+  ],
+  "ahp_cr": 0.0022273161554227238,
+  "filtered_out": {
+    "pool": 3349,
+    "position": 731,
+    "age": 326,
+    "budget": 206,
+    "regular_starter": 112,
+    "not_dominated": 74
+  },
+  "sensitivity": {
+    "output": {
+      "label": "On-pitch output (position percentile)",
+      "weight": 0.22978107516636445,
+      "grid_step": 0.01,
+      "baseline_leader": "Oisin McEntee",
+      "leader_at_zero": "Oisin McEntee",
+      "leader_at_one": "Denil Castillo",
+      "changes": [
+        {
+          "at_weight": 0.43,
+          "from": "Oisin McEntee",
+          "to": "Denil Castillo"
+        }
+      ]
+    },
+    "league_strength": {
+      "label": "League level (median regular value, log10 \u20ac)",
+      "weight": 0.06958998725465176,
+      "grid_step": 0.01,
+      "baseline_leader": "Oisin McEntee",
+      "leader_at_zero": "Oisin McEntee",
+      "leader_at_one": "Yannik Engelhardt",
+      "changes": [
+        {
+          "at_weight": 0.61,
+          "from": "Oisin McEntee",
+          "to": "Nikolay Titkov"
+        },
+        {
+          "at_weight": 0.74,
+          "from": "Nikolay Titkov",
+          "to": "Jon Ander Olasagasti"
+        },
+        {
+          "at_weight": 0.88,
+          "from": "Jon Ander Olasagasti",
+          "to": "Simon Ebonog"
+        },
+        {
+          "at_weight": 0.93,
+          "from": "Simon Ebonog",
+          "to": "Yannik Engelhardt"
+        }
+      ]
+    },
+    "minutes_share": {
+      "label": "Reliability (share of club minutes)",
+      "weight": 0.12053339362312747,
+      "grid_step": 0.01,
+      "baseline_leader": "Oisin McEntee",
+      "leader_at_zero": "Oisin McEntee",
+      "leader_at_one": "Alonzo Engwanda",
+      "changes": [
+        {
+          "at_weight": 0.42,
+          "from": "Oisin McEntee",
+          "to": "Lukas Fadinger"
+        },
+        {
+          "at_weight": 0.53,
+          "from": "Lukas Fadinger",
+          "to": "Tobias Sommer"
+        },
+        {
+          "at_weight": 0.69,
+          "from": "Tobias Sommer",
+          "to": "Thomas Claes"
+        },
+        {
+          "at_weight": 1.0,
+          "from": "Thomas Claes",
+          "to": "Alonzo Engwanda"
+        }
+      ]
+    },
+    "pred_growth_pct": {
+      "label": "Resale upside (predicted 12-month value change)",
+      "weight": 0.12053339362312747,
+      "grid_step": 0.01,
+      "baseline_leader": "Oisin McEntee",
+      "leader_at_zero": "Nikolay Titkov",
+      "leader_at_one": "Thomas Claes",
+      "changes": [
+        {
+          "at_weight": 0.06,
+          "from": "Nikolay Titkov",
+          "to": "Oisin McEntee"
+        },
+        {
+          "at_weight": 0.45,
+          "from": "Oisin McEntee",
+          "to": "Thomas Claes"
+        }
+      ]
+    },
+    "fee_m": {
+      "label": "Assumed fee (market value \u00d7 1.0)",
+      "weight": 0.22978107516636445,
+      "grid_step": 0.01,
+      "baseline_leader": "Oisin McEntee",
+      "leader_at_zero": "Denil Castillo",
+      "leader_at_one": "Lukas Fadinger",
+      "changes": [
+        {
+          "at_weight": 0.15,
+          "from": "Denil Castillo",
+          "to": "Oisin McEntee"
+        },
+        {
+          "at_weight": 0.89,
+          "from": "Oisin McEntee",
+          "to": "Lukas Fadinger"
+        }
+      ]
+    },
+    "risk": {
+      "label": "Failure risk (P < 30 % of minutes)",
+      "weight": 0.22978107516636445,
+      "grid_step": 0.01,
+      "baseline_leader": "Oisin McEntee",
+      "leader_at_zero": "Oisin McEntee",
+      "leader_at_one": "Tanner Tessmann",
+      "changes": [
+        {
+          "at_weight": 0.38,
+          "from": "Oisin McEntee",
+          "to": "Thomas van den Belt"
+        },
+        {
+          "at_weight": 0.45,
+          "from": "Thomas van den Belt",
+          "to": "Rihito Yamamoto"
+        },
+        {
+          "at_weight": 0.48,
+          "from": "Rihito Yamamoto",
+          "to": "Rassoul Ndiaye"
+        },
+        {
+          "at_weight": 0.96,
+          "from": "Rassoul Ndiaye",
+          "to": "Tanner Tessmann"
+        }
+      ]
+    }
+  },
+  "sell_review": [
+    {
+      "player_id": 368482,
+      "name": "Riccardo Orsolini",
+      "line": "Attacking midfield / wing",
+      "sub_position": "Right Winger",
+      "age": 29.4318959617,
+      "minutes": 2117.0,
+      "minutes_share": 0.619005848,
+      "ga90": 0.4676428909,
+      "on_gd90": 0.0425129901,
+      "value_t": 15000000.0,
+      "pred_growth_pct": -30.7225257279,
+      "contract_expiration_date": "2027-06-30T00:00:00.000"
+    },
+    {
+      "player_id": 197300,
+      "name": "Federico Bernardeschi",
+      "line": "Attacking midfield / wing",
+      "sub_position": "Right Winger",
+      "age": 32.3696098563,
+      "minutes": 1208.0,
+      "minutes_share": 0.3532163743,
+      "ga90": 0.4470198675,
+      "on_gd90": 0.5215231788,
+      "value_t": 3500000.0,
+      "pred_growth_pct": -34.2504836041,
+      "contract_expiration_date": "2027-06-30T00:00:00.000"
+    }
+  ],
+  "loan_review": [
+    {
+      "player_id": 992569,
+      "name": "Massimo Pessina",
+      "line": "Goalkeeper",
+      "sub_position": "Goalkeeper",
+      "age": 18.5160848734,
+      "minutes": 352.0,
+      "minutes_share": 0.1029239766,
+      "ga90": 0.0,
+      "on_gd90": 1.2784090909,
+      "value_t": 3500000.0,
+      "pred_growth_pct": null,
+      "contract_expiration_date": "2029-06-30T00:00:00.000"
+    },
+    {
+      "player_id": 1129198,
+      "name": "Eivind Helland",
+      "line": "Centre-back",
+      "sub_position": "Centre-Back",
+      "age": 21.18275154,
+      "minutes": 488.0,
+      "minutes_share": 0.1426900585,
+      "ga90": 0.0,
+      "on_gd90": -0.368852459,
+      "value_t": 8000000.0,
+      "pred_growth_pct": null,
+      "contract_expiration_date": "2030-06-30T00:00:00.000"
+    },
+    {
+      "player_id": 961022,
+      "name": "Benja Dom\u00ednguez",
+      "line": "Attacking midfield / wing",
+      "sub_position": "Left Winger",
+      "age": 22.7816563997,
+      "minutes": 542.0,
+      "minutes_share": 0.1584795322,
+      "ga90": 0.4981549815,
+      "on_gd90": 0.4981549815,
+      "value_t": 9000000.0,
+      "pred_growth_pct": null,
+      "contract_expiration_date": "2029-06-30T00:00:00.000"
+    }
+  ]
+}

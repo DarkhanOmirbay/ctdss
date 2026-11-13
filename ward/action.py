@@ -78,11 +78,11 @@ def message_for(d, chosen: str | None) -> str:
         return head + " No change is needed — keep your routine."
     row = d.problem.alternatives.loc[chosen] if d.problem is not None else None
     est = float(d.problem.matrix.loc[chosen, "benefit_mgdl"]) if d.problem is not None else 0
-    detail = f" ({row['detail']})" if row is not None else ""
+    plan = str(row["detail"]) if row is not None else ""
     what = {"post_meal_walk": f"take an easy {config.WALK_MINUTES}-minute walk after your next {meal['meal_type']}",
-            "swap_alternative": f"next time try the swap{detail}",
+            "swap_alternative": f"next time have {plan}" if plan else "next time swap the refined starch",
             "food_order": "next time eat the vegetables and protein first and the starch last",
-            "reduce_starch_portion": f"next time take a smaller starch portion{detail}",
+            "reduce_starch_portion": f"next time take {plan}" if plan else "next time take a smaller starch portion",
             "water_instead_of_sugary_drink": "next time drink water instead of the sugary drink"}.get(chosen, _nice(chosen))
     return head + f" Suggested: {what}. Expected effect: about {est:.0f} mg/dL lower rise."
 

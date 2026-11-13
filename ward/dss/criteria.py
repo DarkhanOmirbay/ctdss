@@ -70,6 +70,12 @@ def _nutrients(food: str) -> pd.Series | None:
     return n.loc[food] if food in n.index else None
 
 
+def _and(items) -> str:
+    """'a', 'a and b', 'a, b and c'."""
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1] if items else ""
+
+
 def _sum(foods, col) -> float:
     return float(sum(_nutrients(f)[col] for f in foods if _nutrients(f) is not None))
 
@@ -135,16 +141,16 @@ def benefit_estimate(action: str, reasoning, model, rise: float) -> tuple[float,
         d = p["delta"]
         what = (f"{p['alternative'].replace('_', ' ')} instead of {' + '.join(r.replace('_', ' ') for r in p['replaces'])}"
                 f" (carbs {d['carbs']:+.0f} g, fibre {d['fiber']:+.1f} g)"
-                + (" — worked for you before" if p["personal_evidence"] else ""))
+                + (" — it worked for you before" if p["personal_evidence"] else ""))
         return model_based(d, what)
     if action == "reduce_starch_portion":
         starch = [c for c in contrib if c in load_nutrients().index and "drink" not in c and c not in ("soda", "juice", "sweet_shake")]
         d = {"carbs": -config.PORTION_CUT * _sum(starch, "carbs_g"), "fiber": -config.PORTION_CUT * _sum(starch, "fiber_g")}
-        return model_based(d, f"one third less {', '.join(s.replace('_', ' ') for s in starch)} (carbs {d['carbs']:+.0f} g)")
+        return model_based(d, f"one third less {_and(s.replace('_', ' ') for s in starch)} (carbs {d['carbs']:+.0f} g)")
     if action == "water_instead_of_sugary_drink":
         drinks = [c for c in contrib if c in ("soda", "juice", "sweet_shake")]
         d = {"carbs": -_sum(drinks, "carbs_g")}
-        return model_based(d, f"no {', '.join(drinks)} (carbs {d['carbs']:+.0f} g)")
+        return model_based(d, f"no {_and(x.replace('_', ' ') for x in drinks)} (carbs {d['carbs']:+.0f} g)")
     if action == "food_order":
         l, m, h = config.FOOD_ORDER_EFFECT
         return clip(m * rise), (clip(l * rise), clip(m * rise), clip(h * rise)), "vegetables and protein first", \

@@ -106,3 +106,63 @@ class GlucoseReplay:
         if abs(row.name - pd.Timestamp(t)) > pd.Timedelta("10min"):
             raise KeyError(f"no meal logged near {t}")
         return row
+
+
+# ----------------------------------------------------------------------------- own data (template upload)
+TEMPLATE_COLUMNS = {
+    "timestamp": "date and time, e.g. 2024-05-01 12:05",
+    "glucose_primary": "CGM glucose in mg/dL (required)",
+    "glucose_backup": "second sensor in mg/dL (optional)",
+    "heart_rate": "beats per minute (optional)",
+    "mets": "activity in METs, e.g. 1.2 sitting, 3.3 easy walking (optional)",
+    "meal_type": "breakfast / lunch / dinner / snack on the row where a meal was eaten",
+    "carbs": "grams of carbohydrate in that meal", "protein": "grams", "fat": "grams", "fiber": "grams",
+}
+
+
+class TemplateError(ValueError):
+    """Raised with a list of readable problems when an uploaded file does not follow the template."""
+
+    def __init__(self, problems: list[str]):
+        self.problems = problems
+        super().__init__("; ".join(problems))
+
+
+def load_template_csv(source) -> pd.DataFrame:
+    """Read a CSV that follows data/templates/cgm_template.csv and map it to Ward's internal columns."""
+    try:
+        raw = pd.read_csv(source)
+    except Exception as exc:  # unreadable file
+        raise TemplateError([f"could not read the file as CSV ({type(exc).__name__})"])
+    raw.columns = [str(c).strip().lower() for c in raw.columns]
+    problems = [f"missing column '{c}'" for c in ("timestamp", "glucose_primary") if c not in raw.columns]
+    if problems:
+        raise TemplateError(problems)
+    df = pd.DataFrame({"timestamp": pd.to_datetime(raw["timestamp"], errors="coerce")})
+    bad_time = int(df["timestamp"].isna().sum())
+    if bad_time:
+        problems.append(f"{bad_time} row(s) with an unreadable timestamp")
+    num = lambda c: pd.to_numeric(raw[c], errors="coerce") if c in raw.columns else pd.Series(float("nan"), index=raw.index)
+    df["dexcom"], df["libre"] = num("glucose_primary"), num("glucose_backup")
+    df["hr"], df["mets"] = num("heart_rate"), num("mets")
+    df["activity_kcal"] = float("nan")
+    meal = raw["meal_type"] if "meal_type" in raw.columns else pd.Series(pd.NA, index=raw.index)
+    df["meal_type"] = meal.astype("string").str.strip().str.lower().replace({"snacks": "snack", "": pd.NA})
+    for c in ("carbs", "protein", "fat", "fiber"):
+        df[c] = num(c)
+    df["calories"] = 4 * df["carbs"].fillna(0) + 4 * df["protein"].fillna(0) + 9 * df["fat"].fillna(0)
+    df.loc[df["meal_type"].isna(), "calories"] = float("nan")
+    df["amount_pct"], df["image_path"] = float("nan"), pd.NA
+    if df["dexcom"].notna().sum() < 36:
+        problems.append("fewer than 36 glucose readings (3 hours) — not enough to analyse")
+    if df["meal_type"].notna().sum() == 0:
+        problems.append("no meal rows (meal_type is empty everywhere)")
+    if problems:
+        raise TemplateError(problems)
+    return df.dropna(subset=["timestamp"]).sort_values("timestamp").reset_index(drop=True)
+
+
+def upload_persona(user_id: str = "U001") -> Persona:
+    """Profile for uploaded data: unknown clinical details are stated as unknown, never invented."""
+    return Persona(user_id=user_id, participant=0, age=0, sex="unknown", bmi=float("nan"), hba1c=float("nan"),
+                   fasting_glucose=float("nan"), condition="not provided")

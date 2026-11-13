@@ -172,7 +172,7 @@ class WardSystem:
         return CycleResult(raw=raw, perception=perception, attention=attention, memory=memory, reasoning=reasoning,
                            decision=decision, action=action, learning=learning, timings=tm,
                            flags={"caught_up": caught, "memory_enabled": memory_enabled,
-                                  "feedback_learning": feedback_learning, "persist": persist})
+                                  "feedback_learning": feedback_learning, "persist": persist, "params": params})
 
     def counterfactual(self, raw: RawInput, params: Params | None = None, **switches) -> CycleResult:
         """Same input, nothing written: used to show what memory or learning changes."""

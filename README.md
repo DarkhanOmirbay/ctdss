@@ -69,7 +69,7 @@ open by itself and Streamlit never stops to ask for an e-mail address on first r
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q        # 38 tests, about 25 s
+python -m pytest -q        # 40 tests, about 25 s
 ```
 
 The tests cover every stage, the end-to-end cycle, all five scenarios, ≥ 3 DSS alternatives and the Lecture 7

@@ -1,0 +1,9 @@
+[project]
+name = "ward-final"
+version = "2.0.0"
+description = "Ward 2.0 — a cognitive lifestyle coach for type 2 diabetes with a decision-support module"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

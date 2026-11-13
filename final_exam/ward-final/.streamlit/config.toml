@@ -1,0 +1,11 @@
+[server]
+# headless: no first-run e-mail prompt, so `streamlit run app.py` never waits for input on a clean machine
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+# dark mode; change base to "light" for the light theme (the app adapts its own colours to either)
+base = "dark"
+primaryColor = "#1B7DB5"

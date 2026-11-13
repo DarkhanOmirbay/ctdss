@@ -1,0 +1,7 @@
+action_id,label,short,extra_time_min,effort,mechanism,estimate_source
+post_meal_walk,Easy 20-minute walk after the meal,Walk 20 min,20,4,more activity in the 2 h after the meal,personal rise model (post-meal METs coefficient)
+swap_alternative,Swap the refined starch for a healthier alternative,Swap the starch,0,5,less refined carbohydrate and more fibre,personal rise model + nutrient table + knowledge graph
+food_order,"Eat vegetables and protein first, starch last",Food order,0,2,same food in a different order,"literature prior: Shukla et al. 2015, Diabetes Care 38:e98"
+reduce_starch_portion,Smaller starch portion (one third less),Smaller portion,0,4,less carbohydrate,personal rise model + nutrient table
+water_instead_of_sugary_drink,Water instead of the sugary drink,"Water, not sugary drink",0,2,no drink carbohydrate,personal rise model + nutrient table
+keep_routine,Keep the current routine (no change),Keep routine,0,0,status quo,baseline: no change expected

@@ -1,0 +1,2 @@
+subject,Age,Gender,BMI,Body weight,Height,Self-identify,A1c PDL (Lab),Fasting GLU - PDL (Lab),Insulin,Triglycerides,Cholesterol,HDL,Non HDL,LDL (Cal),VLDL (Cal),Cho/HDL Ratio,Collection time PDL (Lab),#1 Contour Fingerstick GLU,Time (t),#2 Contour Fingerstick GLU,Time (t).1,#3 Contour Fingerstick GLU,Time (t).2
+36,61,M,24.98509691,154.8,66.0,Hispanic/Latino,6.9,101,5.3,128,116,60,56,34,26,1.9,8:32:00 AM,105,8:41,170,9:43,154,10:44

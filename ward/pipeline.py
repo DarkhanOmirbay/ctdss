@@ -11,7 +11,8 @@ updates the policy when the human overrides the system). `WardSystem.feedback(..
 (Memory) and updates the acceptance model (Learning).
 
 Ward is a continuous system: before analysing a time point it "catches up" on every earlier logged meal it has
-not processed yet, running the same seven stages silently (no files), like a device syncing missed data.
+not processed yet, running the same seven stages silently (no files), like a device syncing missed data —
+including any note, photo or voice note the person logged with that meal.
 """
 from __future__ import annotations
 
@@ -107,6 +108,10 @@ class WardSystem:
         self.store = MemoryStore(self.ltm, ShortTermMemory(), self.persona.user_id, consent_media)
         self.kb = KnowledgeBase()
         self.use_models = use_models
+        # notes, photos and voice notes the person logged with a meal (the demo recording only; an uploaded CGM
+        # file has none) — catch-up includes them, as a device syncing missed data would
+        self.meal_notes = {} if replay is not None else {
+            pd.Timestamp(sc["meal_time"]): sc for sc in load_scenarios() if sc.get("meal_time")}
         self.ltm.upsert_profile(self.persona.to_dict(), consent_media=consent_media)
 
     @property
@@ -138,8 +143,11 @@ class WardSystem:
             end = t + pd.Timedelta(minutes=config.POSTMEAL_MIN)
             if end > until:
                 continue
-            raw = RawInput(analysis_time=end, meal_time=t, scenario_id=f"replay {t:%m-%d %H:%M}",
-                           title=f"replayed {row['meal_type']}", source="catch-up")
+            note = self.meal_notes.get(pd.Timestamp(t), {})
+            raw = RawInput(analysis_time=end, meal_time=t, text=note.get("text"), photo=note.get("photo"),
+                           voice=note.get("voice"), sleep_hours=note.get("sleep_hours"),
+                           scenario_id=f"replay {t:%m-%d %H:%M}", title=f"replayed {row['meal_type']}",
+                           source="catch-up")
             self.run(raw, params=params, silent=True, catch_up=False, monte_carlo=False)
             n += 1
         return n

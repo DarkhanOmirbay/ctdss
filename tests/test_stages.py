@@ -95,6 +95,22 @@ def test_memory_stable_meals_match_reasoning_evidence(demo):
     assert len(e3.memory.retrieved["stable_meals"]) == len(stable) > 0
 
 
+def test_live_demo_flow_without_e2_gives_the_same_advice(tmp_path):
+    """The live demo goes E1 → feedback → E3 without running E2. Catch-up must still read the note logged with
+    the E2 meal, so E3 recommends the swap that worked before, exactly as when E2 is run by hand."""
+    from ward import WardSystem, load_scenarios
+    sc = {x["id"]: x for x in load_scenarios()}
+    s = WardSystem(db_path=tmp_path / "live.db")
+    s.reset()
+    e1 = s.run(raw_from_scenario(sc["E1"]), silent=True)
+    s.feedback(e1.action, **sc["E1"]["feedback"])
+    e3 = s.run(raw_from_scenario(sc["E3"]), silent=True)
+    alts = e3.decision.problem.alternatives
+    assert e3.decision.proposal == "swap_alternative"
+    assert "worked for you before" in alts.loc["swap_alternative", "detail"]
+    assert not alts.loc["post_meal_walk", "feasible"]
+
+
 def test_reranking_uses_the_decision_time_state(demo):
     """Learning runs after Decision-making; the DSS panel must re-rank with the state the decision used."""
     from ward import dss

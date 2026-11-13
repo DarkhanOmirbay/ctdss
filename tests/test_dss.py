@@ -41,6 +41,16 @@ def test_exact_thresholds_agree_with_a_fine_sweep():
     assert (exact["from"], exact["to"]) == (3, 0) and exact["t"] == pytest.approx(0.4016, abs=1e-4)
 
 
+def test_a_tie_at_full_weight_is_not_a_leader_change():
+    """Options that all need 0 minutes meet at weight 1 on "time": that tie must not be reported as a change."""
+    x = np.array([[30.0, 0.0], [10.0, 0.0], [0.0, 20.0]])        # benefit (mg/dL), extra time (min)
+    benefit = np.array([True, False])
+    assert mcda.leader_thresholds(x, np.array([0.5, 0.5]), benefit, 1) == []
+    grid = np.linspace(0, 1, 2001)
+    a, b = mcda.wsm_lines(x, np.array([0.5, 0.5]), benefit, 1)
+    assert all(np.argmax(a + b * t) == 0 for t in grid[:-1])      # option 0 leads everywhere before the tie
+
+
 def test_weights_validation_and_normalisation():
     assert mcda.normalize_weights([2, 2, 4]).tolist() == [0.25, 0.25, 0.5]
     for bad in ([0, 0, 0], [-1, 1, 1], [np.nan, 1, 1]):

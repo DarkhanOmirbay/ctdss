@@ -188,13 +188,16 @@ def wsm_lines(x, w, benefit, j: int, normalise=minmax) -> tuple[np.ndarray, np.n
 def leader_thresholds(x, w, benefit, j: int, normalise=minmax) -> list[dict]:
     """Exact weights t in (0, 1) where the WSM leader changes, found from line intersections."""
     a, b = wsm_lines(x, w, benefit, j, normalise)
+    eps = 1e-9      # lines that only meet at t = 0 or t = 1 (e.g. all options needing 0 min) are not a change
     points = sorted({0.0, 1.0} | {float((a[q] - a[p]) / (b[p] - b[q]))
                                   for p in range(len(a)) for q in range(p + 1, len(a))
-                                  if abs(b[p] - b[q]) > 1e-12 and 0 < (a[q] - a[p]) / (b[p] - b[q]) < 1})
+                                  if abs(b[p] - b[q]) > 1e-12 and eps < (a[q] - a[p]) / (b[p] - b[q]) < 1 - eps})
     out, prev = [], None
     for lo, hi in zip(points, points[1:]):
-        mid = (lo + hi) / 2
-        leader = int(np.argmax(a + b * mid))
+        s = a + b * (lo + hi) / 2
+        leader = int(np.argmax(s))
+        if prev is not None and s[prev] >= s[leader] - 1e-12:
+            leader = prev                                   # a tie is not a change of leader
         if prev is not None and leader != prev:
             out.append({"t": lo, "from": prev, "to": leader})
         prev = leader

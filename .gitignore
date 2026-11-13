@@ -1,0 +1,41 @@
+# macOS, editors, Office lock files
+.DS_Store
+.vscode/
+.idea/
+~$*
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+*.egg-info/
+
+# Node and web builds
+node_modules/
+.next/
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Generated outputs and local databases
+outputs/
+*.db
+*.duckdb
+
+# Large submission archives: over GitHub's file limit, or duplicates of folders in this repository
+week5/Assignment5_Moneyball_AI_Group_2026-11-02.zip
+week5/Assignment5_Moneyball_AI_Group_2026-11-02.zip.sha256
+week4/ward_mcdm_demo.zip
+
+# Projects that keep their own git history. Their tracked files were imported into this repository with that
+# history; listing the folders here stops `git add .` from adding them as nested repositories.
+# After changing one of them: `git add -u` for changed files and `git add -f <path>` for new ones.
+week3/ward-app/
+week5/moneyball-ai/
+final_exam/ward-final/

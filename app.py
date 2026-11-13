@@ -7,8 +7,10 @@ the DSS element inside "5 Decision-making", and a Results page with the quality 
 from __future__ import annotations
 
 import importlib.util
+import io
 import sys
 import warnings
+from contextlib import contextmanager
 from pathlib import Path
 
 import streamlit as st
@@ -41,24 +43,61 @@ warnings.filterwarnings("ignore")
 
 TEAM = "Darkhan Omirbay · Yerzen Arman · Beknur Yerzhanov"
 TOPIC = "Ward 2.0 — a cognitive lifestyle coach for type 2 diabetes with a decision-support module"
-ALT_COLORS = {"post_meal_walk": "#2E7D32", "swap_alternative": "#1B7DB5", "food_order": "#6A4C93",
-              "reduce_starch_portion": "#B45309", "water_instead_of_sugary_drink": "#0E7490",
-              "keep_routine": "#7A8794"}
-GATE_COLORS = {"pass": "#2E7D32", "needs confirmation": "#B45309", "ignored": "#9AA5B1"}
-CRIT_COLORS = {"benefit_mgdl": "#1B7DB5", "acceptance": "#2E7D32", "evidence": "#0E7490",
-               "extra_time_min": "#D9A441", "effort": "#B45309", "risk": "#B42318"}
+
+
+def _dark_theme() -> bool:
+    """The app runs in dark mode (.streamlit/config.toml); follow the theme if a viewer switches it."""
+    try:
+        return (st.context.theme.type or "dark") == "dark"
+    except Exception:
+        return True
+
+
+DARK = _dark_theme()
+if DARK:   # brighter tones that stay readable on the dark background
+    ALT_COLORS = {"post_meal_walk": "#66BB6A", "swap_alternative": "#42A5F5", "food_order": "#9575CD",
+                  "reduce_starch_portion": "#FFA726", "water_instead_of_sugary_drink": "#26C6DA",
+                  "keep_routine": "#90A4AE"}
+    GATE_COLORS = {"pass": "#66BB6A", "needs confirmation": "#FFA726", "ignored": "#78909C"}
+    CRIT_COLORS = {"benefit_mgdl": "#42A5F5", "acceptance": "#66BB6A", "evidence": "#26C6DA",
+                   "extra_time_min": "#FFD54F", "effort": "#FFA726", "risk": "#EF5350"}
+    INK, MUTED, ACCENT, VERSUS = "#E6EDF3", "#9AA5B1", "#8CC4F0", ["#42A5F5", "#78909C"]
+else:
+    ALT_COLORS = {"post_meal_walk": "#2E7D32", "swap_alternative": "#1B7DB5", "food_order": "#6A4C93",
+                  "reduce_starch_portion": "#B45309", "water_instead_of_sugary_drink": "#0E7490",
+                  "keep_routine": "#7A8794"}
+    GATE_COLORS = {"pass": "#2E7D32", "needs confirmation": "#B45309", "ignored": "#9AA5B1"}
+    CRIT_COLORS = {"benefit_mgdl": "#1B7DB5", "acceptance": "#2E7D32", "evidence": "#0E7490",
+                   "extra_time_min": "#D9A441", "effort": "#B45309", "risk": "#B42318"}
+    INK, MUTED, ACCENT, VERSUS = "#1F3A5F", "#5F6B7A", "#1F3A5F", ["#1F3A5F", "#9AA5B1"]
 STAGE_ICONS = ["👁️", "🎯", "🗄️", "🧠", "⚖️", "📤", "📈"]
 ML_AVAILABLE = bool(importlib.util.find_spec("transformers") and importlib.util.find_spec("torch"))
 
-st.markdown("""<style>
-.block-container {padding-top: 1.6rem; max-width: 1500px;}
-div[data-testid="stMetric"] {background: #F3F7F5; border-radius: 10px; padding: 0.5rem 0.8rem;}
-.step-card {border: 1px solid #D5DBE3; border-radius: 10px; padding: 0.55rem 0.6rem; min-height: 132px;
-            background: #FAFBFC; font-size: 0.82rem; line-height: 1.25;}
-.step-card b {font-size: 0.9rem; color: #1F3A5F;}
-.chain {font-size: 0.95rem; padding: 0.45rem 0.7rem; background: #EEF4FB; border-radius: 8px;}
-.contract {font-size: 0.85rem; color: #5F6B7A;}
+# translucent fills work on either background; only the accent colour depends on the theme
+st.markdown(f"""<style>
+.block-container {{padding-top: 1.6rem; max-width: 1500px;}}
+div[data-testid="stMetric"] {{background: rgba(128,128,128,0.10); border-radius: 10px; padding: 0.5rem 0.8rem;}}
+.step-card {{border: 1px solid rgba(128,128,128,0.35); border-radius: 10px; padding: 0.55rem 0.6rem;
+            min-height: 132px; background: rgba(128,128,128,0.08); font-size: 0.82rem; line-height: 1.25;}}
+.step-card b {{font-size: 0.9rem; color: {ACCENT};}}
+.step-card .ms {{opacity: 0.6;}}
+.chain {{font-size: 0.95rem; padding: 0.45rem 0.7rem; background: rgba(27,125,181,0.16); border-radius: 8px;}}
+.contract {{font-size: 0.85rem; opacity: 0.72;}}
 </style>""", unsafe_allow_html=True)
+
+
+@contextmanager
+def figure(figsize):
+    """A matplotlib figure that matches the app theme: transparent background, light text in dark mode."""
+    with plt.style.context("dark_background" if DARK else "default"):
+        fig, ax = plt.subplots(figsize=figsize)
+        fig.patch.set_alpha(0.0)
+        ax.set_facecolor("none")
+        yield fig, ax
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", dpi=200, bbox_inches="tight", transparent=True)
+    plt.close(fig)
+    st.image(buf.getvalue(), width="stretch")
 
 
 # ----------------------------------------------------------------------------- session
@@ -261,7 +300,7 @@ st.markdown(f"**{cycle.raw.scenario_id} · {cycle.raw.title}** — analysis at {
 cols = st.columns(7)
 for i, (col, (name, line)) in enumerate(zip(cols, cycle.summary().items())):
     col.markdown(f"<div class='step-card'><b>{STAGE_ICONS[i]} {i + 1} · {name}</b><br>"
-                 f"<span style='color:#5F6B7A'>{cycle.timings.get(name, 0):.0f} ms</span><br>{line}</div>",
+                 f"<span class='ms'>{cycle.timings.get(name, 0):.0f} ms</span><br>{line}</div>",
                  unsafe_allow_html=True)
 
 tabs = st.tabs([f"{i + 1} · {n}" for i, n in enumerate(STAGES)] + ["Results"])
@@ -288,10 +327,8 @@ with tabs[0]:
         c3.metric(f"{p.meal['meal_type'].title()} rise (peak {resp['peak']:.0f})", f"{resp['delta']:+.0f} mg/dL")
         c4.metric(f"Activity after meal ({p.meal['post_meal_activity']['mean_mets']} METs)",
                   p.meal["post_meal_activity"]["level"])
-    fig, ax = plt.subplots(figsize=(11, 3.3))
-    viz.plot_glucose(p, ax=ax)
-    st.pyplot(fig, width="stretch")
-    plt.close(fig)
+    with figure((11, 3.3)) as (fig, ax):
+        viz.plot_glucose(p, ax=ax, dark=DARK)
     left, right = st.columns(2)
     with left:
         st.markdown("**Extracted features**")
@@ -346,7 +383,7 @@ with tabs[1]:
             color=alt.Color("gate:N", scale=alt.Scale(domain=list(GATE_COLORS), range=list(GATE_COLORS.values())),
                             legend=alt.Legend(orient="right", title="gate")),
             tooltip=["item", "category", "score", "confidence", "gate"])
-        rule = alt.Chart(pd.DataFrame({"t": [a.threshold]})).mark_rule(strokeDash=[4, 4]).encode(x="t:Q")
+        rule = alt.Chart(pd.DataFrame({"t": [a.threshold]})).mark_rule(strokeDash=[4, 4], color=INK).encode(x="t:Q")
         st.altair_chart((chart + rule).properties(height=90 + 40 * len(rk)), width="stretch")
         st.table(rk[["rank", "item", "category", "gate"]].assign(
             score=rk["score"].map("{:.2f}".format), confidence=rk["confidence"].map("{:.2f}".format),
@@ -356,7 +393,7 @@ with tabs[1]:
                      "personal": "vs your usual", "sedentary": "no activity after"}
             st.markdown(f"**Why the meal scores {a.meal_score['score']:.2f}** — weighted parts (weights in *Method & why*)")
             parts = pd.DataFrame([{"part": names.get(k, k), "contribution": v} for k, v in a.meal_score["parts"].items()])
-            st.altair_chart(alt.Chart(parts).mark_bar(color="#1B7DB5").encode(
+            st.altair_chart(alt.Chart(parts).mark_bar(color=CRIT_COLORS["benefit_mgdl"]).encode(
                 x=alt.X("contribution:Q", title="contribution to the meal score"),
                 y=alt.Y("part:N", sort="-x", title=None, axis=alt.Axis(labelLimit=320))), width="stretch")
 
@@ -449,11 +486,9 @@ with tabs[3]:
             st.info("No lifestyle alternatives: " + ("safety state — " + ", ".join(r.required) if r.required
                                                     else "nothing to decide for this input."))
     nodes, edges, foods = viz.highlight_for(r, s.kb, d.proposal)
-    fig, ax = plt.subplots(figsize=(16, 7.5))
-    viz.draw_knowledge_graph(viz.knowledge_subgraph(s.kb, foods), nodes, edges, ax=ax,
-                             title="Knowledge graph — red = the path behind this decision")
-    st.pyplot(fig, width="stretch")
-    plt.close(fig)
+    with figure((16, 7.5)) as (fig, ax):
+        viz.draw_knowledge_graph(viz.knowledge_subgraph(s.kb, foods), nodes, edges, ax=ax, dark=DARK,
+                                 title="Knowledge graph — red = the path behind this decision")
 
 
 # ----------------------------------------------------------------------------- 5 Decision-making + DSS
@@ -578,12 +613,12 @@ with tabs[4]:
                     y=alt.Y("criterion:N", sort=list(SHORT.values()), title=None, axis=alt.Axis(labelLimit=220)),
                     yOffset=alt.YOffset("versus:N", sort=["vs " + short(k) for k in result.runners_up]),
                     color=alt.Color("versus:N", title=None, sort=["vs " + short(k) for k in result.runners_up],
-                                    scale=alt.Scale(range=["#1F3A5F", "#9AA5B1"]),
+                                    scale=alt.Scale(range=VERSUS),
                                     legend=alt.Legend(orient="right", labelLimit=220)),
                     tooltip=["versus", "criterion", alt.Tooltip("recommended:Q", title="recommended value", format=".2f"),
                              alt.Tooltip("runner_up:Q", title="runner-up value", format=".2f"),
                              alt.Tooltip("contribution_gap:Q", title="score gap", format=".3f")])
-                zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#5F6B7A").encode(x="x:Q")
+                zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color=MUTED).encode(x="x:Q")
                 st.altair_chart((bars + zero).properties(height=230), width="stretch")
 
         st.markdown("**Ranking table** — raw values of the six criteria, WSM score and the TOPSIS cross-check")
@@ -624,7 +659,7 @@ with tabs[4]:
                 color=alt.Color("alternative:N", scale=alt_scale, title=None,
                                 legend=alt.Legend(orient="right", labelLimit=220)),
                 tooltip=["alternative", alt.Tooltip("weight:Q", format=".0%"), alt.Tooltip("WSM:Q", format=".2f")])
-            now = alt.Chart(pd.DataFrame({"w": [wv[j]]})).mark_rule(strokeDash=[4, 4], color="#1F3A5F").encode(x="w:Q")
+            now = alt.Chart(pd.DataFrame({"w": [wv[j]]})).mark_rule(strokeDash=[4, 4], color=INK).encode(x="w:Q")
             st.altair_chart((base + now).properties(height=260), width="stretch")
             thr = result.thresholds.get(crit, [])
             st.caption("Dashed line = current weight " + f"{wv[j]:.0%}. Leader changes at: "

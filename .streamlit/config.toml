@@ -6,4 +6,6 @@ headless = true
 gatherUsageStats = false
 
 [theme]
+# dark mode; change base to "light" for the light theme (the app adapts its own colours to either)
+base = "dark"
 primaryColor = "#1B7DB5"

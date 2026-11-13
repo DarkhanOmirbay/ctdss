@@ -12,23 +12,33 @@ from . import config
 
 C = {"navy": "#1F3A5F", "blue": "#1B7DB5", "purple": "#6A4C93", "orange": "#B45309", "green": "#2E7D32",
      "red": "#C0392B", "slate": "#5F6B7A", "grey": "#9AA5B1", "band": "#E6F2E7", "line": "#D5DBE3"}
+# the same roles for a dark background (the Streamlit app in dark mode); PDF reports always use C
+C_DARK = {"navy": "#8CC4F0", "blue": "#5BB0E6", "purple": "#B39DDB", "orange": "#F0A04B", "green": "#66BB6A",
+          "red": "#EF6F5E", "slate": "#9AA5B1", "grey": "#7A8794", "band": "#173222", "line": "#3A4452"}
 GATE_COLORS = {"pass": C["green"], "needs confirmation": C["orange"], "ignored": C["grey"]}
 TYPE_COLORS = {"Dish": "#E3ECF6", "Food": "#E1F1FB", "FoodGroup": "#EFEAF6", "Nutrient": "#FDF1E3",
                "GlucoseState": "#FBE9E7", "Symptom": "#FBE9E7", "Action": "#E6F2E7", "Barrier": "#EEF0F3",
                "Person": "#EEF0F3", "Condition": "#EEF0F3"}
-TYPE_EDGE = {"Dish": C["navy"], "Food": C["blue"], "FoodGroup": C["purple"], "Nutrient": C["orange"],
-             "GlucoseState": C["red"], "Symptom": C["red"], "Action": C["green"], "Barrier": C["slate"],
-             "Person": C["slate"], "Condition": C["slate"]}
+TYPE_COLORS_DARK = {"Dish": "#1E2F45", "Food": "#183447", "FoodGroup": "#2A2440", "Nutrient": "#3A2A17",
+                    "GlucoseState": "#3D201D", "Symptom": "#3D201D", "Action": "#1B3322", "Barrier": "#262B33",
+                    "Person": "#262B33", "Condition": "#262B33"}
+TYPE_EDGE = {"Dish": "navy", "Food": "blue", "FoodGroup": "purple", "Nutrient": "orange", "GlucoseState": "red",
+             "Symptom": "red", "Action": "green", "Barrier": "slate", "Person": "slate", "Condition": "slate"}
 
 
-def _style(ax):
+def palette(dark: bool = False) -> dict:
+    return C_DARK if dark else C
+
+
+def _style(ax, P=C):
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
-    ax.grid(axis="y", color=C["line"], linewidth=0.6)
+    ax.grid(axis="y", color=P["line"], linewidth=0.6)
 
 
-def plot_glucose(perc, ax=None, title: str | None = None):
+def plot_glucose(perc, ax=None, title: str | None = None, dark: bool = False):
     """Replayed glucose window with sensors, target band, meal and detected episodes."""
+    C = palette(dark)  # noqa: N806 — local palette for this figure
     ax = ax or plt.subplots(figsize=(9, 3.4))[1]
     s = perc.signal
     ax.axhspan(config.TARGET_LOW, config.TARGET_HIGH, color=C["band"], zorder=0, label="target 70–180")
@@ -56,7 +66,7 @@ def plot_glucose(perc, ax=None, title: str | None = None):
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), fontsize=8, frameon=False, ncol=4)
     ax.set_title(title or f"Replay window ending {perc.t:%Y-%m-%d %H:%M}", fontsize=11, loc="left")
-    _style(ax)
+    _style(ax, C)
     return ax
 
 
@@ -118,7 +128,10 @@ def knowledge_subgraph(kb, foods) -> nx.DiGraph:
     return kb.g.subgraph(keep).copy()
 
 
-def draw_knowledge_graph(g: nx.DiGraph, highlight_nodes=(), highlight_edges=(), ax=None, title=None):
+def draw_knowledge_graph(g: nx.DiGraph, highlight_nodes=(), highlight_edges=(), ax=None, title=None,
+                         dark: bool = False):
+    C = palette(dark)  # noqa: N806 — local palette for this figure
+    fills = TYPE_COLORS_DARK if dark else TYPE_COLORS
     ax = ax or plt.subplots(figsize=(15, 9))[1]
     layers: dict = {}
     for n, d in g.nodes(data=True):
@@ -138,13 +151,14 @@ def draw_knowledge_graph(g: nx.DiGraph, highlight_nodes=(), highlight_edges=(), 
                                width=2.2, arrows=True, arrowsize=14, connectionstyle="arc3,rad=0.04", node_size=1800)
         nx.draw_networkx_edge_labels(g, pos, edge_labels={e: g.edges[e]["relation"] for e in g.edges if e in he},
                                      font_size=7, font_color=C["red"], ax=ax, rotate=False,
-                                     bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.85))
+                                     bbox=dict(boxstyle="round,pad=0.1", fc="#0E1117" if dark else "white", ec="none",
+                                               alpha=0.85))
     for n, (x, y) in pos.items():
         t = g.nodes[n]["type"]
         ax.text(x, y, textwrap.fill(n.replace("_", " ").replace(":", ": "), 14), ha="center", va="center", fontsize=7.5,
                 fontweight="bold" if n in hn else "normal",
-                bbox=dict(boxstyle="round,pad=0.35", fc=TYPE_COLORS[t],
-                          ec=C["red"] if n in hn else TYPE_EDGE[t], lw=2.2 if n in hn else 0.9))
+                bbox=dict(boxstyle="round,pad=0.35", fc=fills[t],
+                          ec=C["red"] if n in hn else C[TYPE_EDGE[t]], lw=2.2 if n in hn else 0.9))
     top = max(y for _, y in pos.values())
     for t, x in {"Dish": 0, "Food": 1, "Food group": 2, "Nutrient / Symptom": 3, "Glucose state": 4,
                  "Action": 5, "User / barrier": 6}.items():

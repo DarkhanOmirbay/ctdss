@@ -38,7 +38,8 @@ streamlit run app.py
 ```
 
 Then open **http://localhost:8501**. The app runs headless (`.streamlit/config.toml`), so the browser does not
-open by itself and Streamlit never stops to ask for an e-mail address on first run.
+open by itself and Streamlit never stops to ask for an e-mail address on first run. It uses the dark theme; set
+`base = "light"` in the same file for the light one, and the app's own colours and figures follow.
 
 ### Demo path (about 2 minutes)
 

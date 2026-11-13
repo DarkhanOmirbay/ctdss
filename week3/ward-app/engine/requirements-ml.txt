@@ -1,0 +1,6 @@
+# Optional: meal-photo recognition (Food-101 Vision Transformer) and voice notes (Whisper tiny).
+# Without these packages Ward still runs: photos are skipped and voice notes use their transcript file.
+# First use downloads the models from Hugging Face (about 0.5 GB in total).
+torch>=2.2           # [2.14.1]
+transformers>=4.40   # [5.18.0]
+soundfile>=0.12      # [0.14.0]

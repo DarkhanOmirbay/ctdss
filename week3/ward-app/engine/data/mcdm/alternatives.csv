@@ -1,0 +1,6 @@
+alternative_id,action_id,label,relevance,preference,support,time_min,effort
+A1,post_meal_walk,Post-meal walk,9,6,7,15,6
+A2,swap_alternative,Alternative meal,8,9,8,10,5
+A3,food_order,Meal order,7,7,5,2,2
+A4,reduce_starch_portion,Starch portion,8,5,6,1,4
+A5,water_instead_of_sugary_drink,Water alternative,6,8,6,1,1

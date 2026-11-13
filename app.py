@@ -7,29 +7,37 @@ the DSS element inside "5 Decision-making", and a Results page with the quality 
 from __future__ import annotations
 
 import importlib.util
-import json
+import sys
 import warnings
 from pathlib import Path
 
-import altair as alt
-import matplotlib
+import streamlit as st
+
+st.set_page_config(page_title="Ward 2.0 · cognitive coach + DSS", page_icon="🩺", layout="wide")
+if sys.version_info < (3, 11) or sys.version_info[:3] == (3, 14, 1):
+    # 3.14.1 has a CPython bug (dataclasses with slots and init=False) that makes `import networkx` fail
+    st.error(f"Ward needs Python 3.11 or newer, except 3.14.1 — this is Python {sys.version.split()[0]}. "
+             "Python 3.14.1 has a known bug that breaks the networkx library; use 3.11–3.13, 3.14.0 or 3.14.2+ "
+             "(README → Run it).")
+    st.stop()
+
+import altair as alt  # noqa: E402
+import matplotlib  # noqa: E402
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-import streamlit as st  # noqa: E402
 
 from ward import (Params, RawInput, STAGES, WardSystem, config, dss, load_scenarios,  # noqa: E402
                   raw_from_scenario)
 from ward import viz  # noqa: E402
 from ward.data import GlucoseReplay, TemplateError, load_template_csv, upload_persona  # noqa: E402
-from ward.learning import FEATURE_LABELS, FEATURES, load_state, one_step_curve  # noqa: E402
+from ward.learning import FEATURE_LABELS, FEATURES, load_state  # noqa: E402
 from ward.perception import meal_record  # noqa: E402
 from ward.reasoning import rules_table  # noqa: E402
 
 warnings.filterwarnings("ignore")
-st.set_page_config(page_title="Ward 2.0 · cognitive coach + DSS", page_icon="🩺", layout="wide")
 
 TEAM = "Darkhan Omirbay · Yerzen Arman · Beknur Yerzhanov"
 TOPIC = "Ward 2.0 — a cognitive lifestyle coach for type 2 diabetes with a decision-support module"
@@ -145,7 +153,7 @@ with st.sidebar:
         text = st.text_area("Meal note (editable)", sc.get("text") or "", key=f"text_{sid}", height=80)
         sleep = st.slider("Sleep last night (h)", 3.0, 10.0, float(sc.get("sleep_hours") or 7.0), 0.5, key=f"sleep_{sid}")
         st.caption(f"Analysis time {sc['analysis_time']}" + (f" · meal {sc['meal_time']}" if sc.get("meal_time") else "")
-                   + (f" · photo ✓" if sc.get("photo") else "") + (f" · voice ✓" if sc.get("voice") else ""))
+                   + (" · photo ✓" if sc.get("photo") else "") + (" · voice ✓" if sc.get("voice") else ""))
         sc2 = dict(sc, text=text or None, sleep_hours=sleep)
         raw = raw_from_scenario(sc2)
         feedback_hint = sc.get("feedback")

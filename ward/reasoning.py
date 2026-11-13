@@ -244,7 +244,7 @@ def r_stable(kb, f):
             return f"rise {f['rise']:+.0f} mg/dL < {f['stable_delta']:.0f} → stable_response"
         if not f.get("meal_selected"):
             f["state"] = "stable_response"
-            return f"Attention ignored the meal (score below its threshold) → treated as stable_response"
+            return "Attention ignored the meal (score below its threshold) → treated as stable_response"
 
 
 def r_contributors(kb, f):

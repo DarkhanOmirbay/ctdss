@@ -10,8 +10,8 @@
 5. Run the tests (`python -m pytest -q`).
 6. Start the app with the README command, `streamlit run app.py`.
 
-`PYTHONPATH` was unset, as on a clean machine. Machine: macOS on Apple silicon. Last run: commit `bc818d4`, the
-final code; later commits change documentation only.
+`PYTHONPATH` was unset, as on a clean machine. Machine: macOS on Apple silicon. Last run: commit `0a108eb` (dark
+theme), the final code; later commits change documentation only.
 
 | Python | Versions pip chose | Tests | App |
 |---|---|---|---|

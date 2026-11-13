@@ -1,13 +1,13 @@
-# Ward prototype — core: CGM perception, NLP, attention, memory, knowledge graph, notebook, web demo, tests
-# Tested with Python 3.12 and the versions in brackets.
-pandas>=2.2          # [3.0.6]
-numpy>=1.26          # [2.5.3]
-scikit-learn>=1.4    # [1.9.1]  IsolationForest (attention)
-networkx>=3.2        # [3.7]    knowledge graph
-sqlalchemy>=2.0      # [2.0]    long-term memory (SQLite here, PostgreSQL in the web app)
-matplotlib>=3.8      # [3.11.2]
-pillow>=10           # [12.3.0]
-jinja2>=3.1          # [3.1.6]  table styling in the notebook
-notebook>=7          # open notebooks/Ward_Assignment3_Demo.ipynb
-ipykernel>=6         # [7.4.0]
-pytest>=8            # [9.1.1]  python -m pytest -q
+# Ward 2.0 — runtime dependencies. Python 3.11 or newer (tested on 3.11, 3.12, 3.13, 3.14).
+#   python -m venv .venv  ->  activate  ->  pip install -r requirements.txt  ->  streamlit run app.py
+# Versions used during development (Python 3.12, macOS) are in brackets. The ranges let pip pick wheels
+# that exist for your Python version; the clean-install test in docs/reproducibility.md used plain pip.
+streamlit>=1.67,<2       # [1.67.0]  user interface
+pandas>=3.0,<4           # [3.1.1]   tables and time series
+numpy>=2.0,<3            # [2.5.4]
+scikit-learn>=1.5,<2     # [1.9.1]   IsolationForest (Attention), ridge regression (Learning)
+networkx>=3.2,<4         # [3.7]     knowledge graph (Reasoning)
+sqlalchemy>=2.0,<3       # [2.1.8]   long-term memory in SQLite (Memory)
+matplotlib>=3.8,<4       # [3.11.2]  CGM chart, knowledge-graph drawing, PDF reports (Action)
+altair>=5.4,<7           # [6.3.0]   interactive charts in the UI
+pillow>=10,<14           # [13.0.0]  meal photos

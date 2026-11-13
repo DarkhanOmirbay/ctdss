@@ -92,13 +92,21 @@ def run(system_factory=None) -> dict:
 
     e3 = cycles["E3"]
     e1_version = next((v["version"] for v in s.model_versions() if v["n"] == len(cycles["E1"].memory.retrieved["meal_log"])), None)
-    then, _ = s.rank_with(e3, model_version=e1_version)
+    then, then_problem = s.rank_with(e3, model_version=e1_version)
     no_mem = s.counterfactual(e3.raw, memory_enabled=False)
+
+    def row(run, recommended, problem):
+        al = problem.alternatives
+        walk = ("not an option" if "post_meal_walk" not in al.index else
+                "allowed" if al.loc["post_meal_walk", "feasible"] else "blocked")
+        plan = al.loc[recommended, "detail"] if recommended in al.index else "—"
+        return {"run": run, "recommendation": recommended, "plan": plan, "walk": walk,
+                "personal evidence": round(float(problem.matrix["evidence"].sum()), 2)}
+
     effects = pd.DataFrame([
-        {"run": "E3 as recorded (model v%s)" % s.ltm.get_param(s.uid, "rise_model")["version"],
-         "recommendation": e3.decision.proposal},
-        {"run": f"E3 with the model as it was at E1 (v{e1_version})", "recommendation": then.recommended},
-        {"run": "E3 without long-term memory", "recommendation": no_mem.decision.proposal},
+        row(f"E3 as recorded (model v{e3.decision.state.model.version})", e3.decision.proposal, e3.decision.problem),
+        row(f"E3 with the model as it was at E1 (v{e1_version})", then.recommended, then_problem),
+        row("E3 without long-term memory (nothing learned)", no_mem.decision.proposal, no_mem.decision.problem),
     ])
     return {"suite": suite, "curve": curve, "model": model, "lecture7": lecture7_check(),
             "agreement": {k: round(agreement(cycles[k].decision.problem), 3) for k in ("E1", "E3")},

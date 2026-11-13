@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.11" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Ward 2.0 defense pack</title>
+  <style>
+
+html {
+color: #1a1a1a;
+background-color: #fdfdfd;
+}
+body {
+margin: 0 auto;
+max-width: 36em;
+padding-left: 50px;
+padding-right: 50px;
+padding-top: 50px;
+padding-bottom: 50px;
+hyphens: auto;
+overflow-wrap: break-word;
+text-rendering: optimizeLegibility;
+font-kerning: normal;
+}
+@media (max-width: 600px) {
+body {
+font-size: 0.9em;
+padding: 12px;
+}
+h1 {
+font-size: 1.8em;
+}
+}
+@media print {
+html {
+background-color: white;
+}
+body {
+background-color: transparent;
+color: black;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+}
+p {
+margin: 1em 0;
+}
+a {
+color: #1a1a1a;
+}
+a:visited {
+color: #1a1a1a;
+}
+img {
+max-width: 100%;
+}
+svg {
+height: auto;
+max-width: 100%;
+}
+h1, h2, h3, h4, h5, h6 {
+margin-top: 1.4em;
+}
+h5, h6 {
+font-size: 1em;
+font-style: italic;
+}
+h6 {
+font-weight: normal;
+}
+ol, ul {
+padding-left: 1.7em;
+margin-top: 1em;
+}
+li > ol, li > ul {
+margin-top: 0;
+}
+blockquote {
+margin: 1em 0 1em 1.7em;
+padding-left: 1em;
+border-left: 2px solid #e6e6e6;
+color: #606060;
+}
+code {
+white-space: pre-wrap;
+font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+font-size: 85%;
+margin: 0;
+hyphens: manual;
+}
+pre {
+margin: 1em 0;
+overflow: auto;
+}
+pre code {
+padding: 0;
+overflow: visible;
+overflow-wrap: normal;
+}
+.sourceCode {
+background-color: transparent;
+overflow: visible;
+}
+hr {
+border: none;
+border-top: 1px solid #1a1a1a;
+height: 1px;
+margin: 1em 0;
+}
+table {
+margin: 1em 0;
+border-collapse: collapse;
+width: 100%;
+overflow-x: auto;
+display: block;
+font-variant-numeric: lining-nums tabular-nums;
+}
+table caption {
+margin-bottom: 0.75em;
+}
+tbody {
+margin-top: 0.5em;
+border-top: 1px solid #1a1a1a;
+border-bottom: 1px solid #1a1a1a;
+}
+th {
+border-top: 1px solid #1a1a1a;
+padding: 0.25em 0.5em 0.25em 0.5em;
+}
+td {
+padding: 0.125em 0.5em 0.25em 0.5em;
+}
+header {
+margin-bottom: 4em;
+text-align: center;
+}
+#TOC li {
+list-style: none;
+}
+#TOC ul {
+padding-left: 1.3em;
+}
+#TOC > ul {
+padding-left: 0;
+}
+#TOC a:not(:hover) {
+text-decoration: none;
+}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+:root { --text:#1d2733; --muted:#5f6b7a; --bg:#ffffff; --card:#f3f6f9; --line:#d5dbe3; --accent:#1b7db5; }
+@media (prefers-color-scheme: dark) { :root { --text:#e6ebf1; --muted:#a6b1bf; --bg:#121820; --card:#1c2430; --line:#2f3a48; --accent:#5bb0e6; } }
+html { background: var(--bg); }
+body { max-width: 860px; margin: 0 auto; padding: 16px; font: 16px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--text); background: var(--bg); }
+h1 { font-size: 1.6rem; margin: .4rem 0 1rem; } h2 { font-size: 1.25rem; margin-top: 2rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+h3 { font-size: 1.05rem; margin-top: 1.4rem; color: var(--accent); }
+header#title-block-header { display: none; }
+table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; font-size: .92rem; margin: .6rem 0 1rem; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+th { background: var(--card); }
+code { background: var(--card); padding: 1px 4px; border-radius: 4px; font-size: .88em; word-break: break-word; }
+li { margin: .25rem 0; } a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Ward 2.0 — defense pack</h1>
+</header>
+<h1 id="ward-2.0-defense-pack">Ward 2.0 — defense pack</h1>
+<p>For: Darkhan Omirbay, Yerzen Arman, Beknur Yerzhanov.</p>
+<p>Inside:</p>
+<ul>
+<li>the 5-minute talk script;</li>
+<li>the 2-minute live demo, click by click;</li>
+<li>the Q&amp;A bank;</li>
+<li>checklists;</li>
+<li>a self-assessment against the scoring sheet.</li>
+</ul>
+<p>Files:</p>
+<ul>
+<li><strong><code>Ward2_Final_Presentation.pdf</code></strong>: the
+slides to submit and present.</li>
+<li><code>Ward2_Final_Presentation.pptx</code>: the same deck, editable,
+with speaker notes.</li>
+<li><strong><code>Ward2_Final_Omirbay_Arman_Yerzhanov.zip</code></strong>:
+the code to submit.</li>
+<li><code>ward-final/</code>: the git repository.</li>
+</ul>
+<h2 id="format-from-the-exam-document">1. Format (from the exam
+document)</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Part</th>
+<th>Time</th>
+<th>Hard rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Talk from the PDF (10 slides)</td>
+<td><strong>5:00</strong></td>
+<td>Stopped at 5:00; anything not shown is not graded</td>
+</tr>
+<tr>
+<td>Live Streamlit demo on our laptop</td>
+<td><strong>2:00</strong></td>
+<td>Must show input → cycle → DSS → recommendation</td>
+</tr>
+<tr>
+<td>Questions on system, code, methods</td>
+<td><strong>3:00</strong></td>
+<td>Feeds criterion Q (4 points)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Every member must be able to explain every module.</strong> A
+member who cannot explain their own module costs that function’s points
+and lowers Q.</p>
+<h2 id="roles-proposal-confirm-as-a-team">2. Roles (proposal — confirm
+as a team)</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Member</th>
+<th>Talk</th>
+<th>Demo</th>
+<th>First to answer about</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Darkhan</td>
+<td>slides 1–3 (≈1:15)</td>
+<td>drives the laptop</td>
+<td>Perception, Attention, the pipeline, the UI, reproducibility</td>
+</tr>
+<tr>
+<td>Yerzen</td>
+<td>slides 4–6 (≈1:35)</td>
+<td>—</td>
+<td>Memory, Learning, evaluation</td>
+</tr>
+<tr>
+<td>Beknur</td>
+<td>slides 7–10 (≈1:45)</td>
+<td>—</td>
+<td>Reasoning, Decision-making, Action, DSS</td>
+</tr>
+</tbody>
+</table>
+<h2 id="talk-script-500-435-planned">3. Talk script (5:00, ≈ 4:35
+planned)</h2>
+<p>The same text is in the speaker notes of the .pptx. Speak; don’t
+read. Point at the visual named in <em>Point at</em>.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>Slide</th>
+<th>When</th>
+<th>Speaker</th>
+<th>Point at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Title</td>
+<td>0:00–0:10</td>
+<td>Darkhan</td>
+<td>app screenshot</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Problem, user and decision</td>
+<td>0:10–0:40</td>
+<td>Darkhan</td>
+<td>the +119 mg/dL spike, then the three cards</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Architecture</td>
+<td>0:40–1:15</td>
+<td>Darkhan</td>
+<td>follow the arrows 1 → 7, then the DSS box, then “next cycle”</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Perception + Attention</td>
+<td>1:15–1:45</td>
+<td>Yerzen</td>
+<td>inputs → features; the ignored sensor artefact</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Memory + Learning</td>
+<td>1:45–2:20</td>
+<td>Yerzen</td>
+<td>walk blocked vs allowed; model line falling below the mean</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Reasoning, Decision-making, Action</td>
+<td>2:20–2:50</td>
+<td>Yerzen</td>
+<td>burrito → spike; safety gate → WSM → proposal; four outputs</td>
+</tr>
+<tr>
+<td>7</td>
+<td>DSS</td>
+<td>2:50–3:25</td>
+<td>Beknur</td>
+<td>sliders, then recommendation, then steps 1–5 and “You confirm”</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Results</td>
+<td>3:25–3:55</td>
+<td>Beknur</td>
+<td>the four numbers, then the two pills</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Limitations, risks, ethics</td>
+<td>3:55–4:20</td>
+<td>Beknur</td>
+<td>the six cards</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Conclusion → demo</td>
+<td>4:20–4:35</td>
+<td>Beknur</td>
+<td>“Live demo: E1 → E3”, then switch to the browser</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Script</strong></p>
+<ol type="1">
+<li>We are Darkhan, Yerzen and Beknur. Ward 2.0 is a cognitive coach for
+people with type 2 diabetes. It runs the full cognitive cycle on real
+glucose data, and its decision-support module leaves the final choice to
+the person.</li>
+<li>Our user is an adult with type 2 diabetes who wears a glucose
+sensor. This is real CGMacros data: after this lunch, glucose rose by
+119 mg/dL and stayed above 180 for 80 minutes. Such spikes are common
+and modifiable, but generic advice is ignored because it does not fit
+the person. Ward supports one decision: what to change after this kind
+of meal — walk, swap the starch, change the food order, eat less starch,
+or nothing.</li>
+<li>One pipeline, seven separate modules: each stage’s output is the
+next stage’s input.
+<ul>
+<li>Perception turns sensor data, the meal note, a photo and a voice
+note into features.</li>
+<li>Attention selects what matters.</li>
+<li>Memory brings back history and barriers.</li>
+<li>Reasoning infers the options and constraints.</li>
+<li>Decision-making makes Ward’s own proposal. The DSS shows the ranking
+and why — and you decide.</li>
+<li>Action delivers the result, and Learning updates the model and
+weights for the next cycle.</li>
+</ul></li>
+<li>Perception fuses two real glucose sensors, fills short gaps and
+extracts features such as the peak and the rise. Text uses rule-based
+NLP; photos and voice use an optional ViT and Whisper. Attention scores
+every item with named weights plus an IsolationForest novelty signal.
+Here, at night: a confirmed low and the symptoms pass the threshold; a
+false low from one sensor scores 0.1 and is ignored.</li>
+<li>Memory is SQLite long-term memory plus working memory, and it
+changes results. For the same lunch, with memory the walk is blocked —
+the person said they can’t walk after lunch at work — and Ward has
+personal evidence; without memory, neither. Learning has three parts:
+<ul>
+<li>a personal ridge model of the glucose rise, retrained every
+meal;</li>
+<li>Beta acceptance from feedback;</li>
+<li>policy weights that move when the person overrides Ward.</li>
+</ul>
+The model’s error falls to 29 mg/dL, while predicting the mean stays
+near 58.</li>
+<li>Reasoning forward-chains twelve IF–THEN rules over a knowledge graph
+— burrito, white rice, fast carbohydrate, spike — and shows every step.
+Decision-making applies the safety gate first, so lows go to a
+professional. Then it ranks the options by WSM with Ward’s policy
+weights: that is Ward’s own choice. Action makes the result leave the
+app: a message, a PDF report, an e-mail, a calendar reminder and
+database records.</li>
+<li>The DSS. Reasoning gives four to six alternatives, each scored on
+six criteria:
+<ul>
+<li>three benefits: expected reduction from the personal model,
+acceptance from feedback, personal evidence from memory;</li>
+<li>three costs: time, effort and risk.</li>
+</ul>
+You set the weights with sliders or AHP. WSM ranks, TOPSIS cross-checks,
+and the explanation shows each criterion’s contribution. What-if,
+sensitivity and Monte Carlo test robustness. Then you confirm any
+option, and Action executes it.</li>
+<li>Results: all five scenarios reach the expected decision. Predicting
+each meal only from earlier ones, the personal model’s error is 29 mg/dL
+against 58 for the mean. Our WSM, TOPSIS and AHP reproduce Lecture 7
+exactly. WSM and TOPSIS agree on the winner for 83 to 90 percent of
+random weights. Learning matters: the same lunch with the first model
+gives “keep routine”; with the learned model, the swap.</li>
+<li>Limits:
+<ul>
+<li>one participant and about thirty meals, so the model is
+associational, not causal;</li>
+<li>the data is replayed and our feedback scripted;</li>
+<li>effort ratings are our judgement.</li>
+</ul>
+Ward is not a medical device: safety rules come first and lows escalate
+to a professional. Data stays local, media need consent, and memory can
+be deleted. The person decides and stays responsible.</li>
+<li>Ward closes the cognitive loop: seven separate modules in one
+pipeline, a DSS that ranks and explains while the person decides, and
+learning from feedback. Now the live demo: scenario E1, then E3 after
+feedback.</li>
+</ol>
+<h2 id="live-demo-200">4. Live demo (2:00)</h2>
+<p><strong>Prepared before the clock starts:</strong></p>
+<ul>
+<li>the app is running and the browser is open at
+http://localhost:8501;</li>
+<li><strong>Load demo</strong> has been pressed, so E1 is selected and
+memory is empty;</li>
+<li>the sidebar is open;</li>
+<li>browser zoom is about 90 %, so the stepper and tabs fit the
+projector.</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Time</th>
+<th>Do</th>
+<th>Say (short)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:00</td>
+<td>Point at the sidebar: scenario E1, meal note, photo ✓</td>
+<td>“Input: real CGM data, this meal note and photo.”</td>
+</tr>
+<tr>
+<td>0:05</td>
+<td><strong>▶ Run cognitive cycle</strong> (≈ 4 s)</td>
+<td>“One cycle through all seven modules.”</td>
+</tr>
+<tr>
+<td>0:12</td>
+<td>Point along the 7 step cards</td>
+<td>“Each card is one module’s output: rise +119, lunch selected, 14
+meals recalled, rules fired, food order proposed, files written, model
+retrained.”</td>
+</tr>
+<tr>
+<td>0:25</td>
+<td>Click tabs <strong>1 → 4</strong> (≈ 4 s each)</td>
+<td>Perception chart · Attention ranking · Memory with/without ·
+Reasoning trace and graph</td>
+</tr>
+<tr>
+<td>0:42</td>
+<td>Tab <strong>5 · Decision-making</strong></td>
+<td>“Ward’s own choice: food order, WSM 0.64. Below is the DSS.”</td>
+</tr>
+<tr>
+<td>0:50</td>
+<td>Drag <strong>Effort</strong> from 15 to about 50</td>
+<td>“If effort matters more to me, <em>keep routine</em> wins — ranking,
+chart and explanation update immediately. Sensitivity shows the switch
+at 31 %.”</td>
+</tr>
+<tr>
+<td>1:02</td>
+<td>Click preset <strong>Policy</strong></td>
+<td>“Back to Ward’s weights.”</td>
+</tr>
+<tr>
+<td>1:05</td>
+<td>Keep <em>food order</em> selected → <strong>✅ Confirm my
+decision</strong></td>
+<td>“I decide; Action executes my choice.” <strong>Key path complete (≈
+1:10).</strong></td>
+</tr>
+<tr>
+<td>1:12</td>
+<td>Tab <strong>7 · Learning</strong> → <strong>Send feedback</strong>
+(prefilled: dismissed, “…can’t walk after lunch, I’m at work”)</td>
+<td>“Ward stores the barrier and lowers acceptance.”</td>
+</tr>
+<tr>
+<td>1:20</td>
+<td>Sidebar: Scenario → <strong>E3</strong> → <strong>▶ Run</strong> (≈
+3 s)</td>
+<td>“Four days later, a similar lunch.”</td>
+</tr>
+<tr>
+<td>1:30</td>
+<td>Tab <strong>5</strong></td>
+<td>“The walk is now blocked by my barrier. Ward recommends beans
+instead of white rice — it worked for me before — about 32 mg/dL
+lower.”</td>
+</tr>
+<tr>
+<td>1:45</td>
+<td>Tab <strong>6 · Action</strong></td>
+<td>“Message, PDF report, e-mail and calendar reminder are
+written.”</td>
+</tr>
+<tr>
+<td>1:55</td>
+<td>Stop</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>If something goes wrong:</strong></p>
+<ul>
+<li><strong>Load demo</strong>, then ▶ Run (about 5 s), and continue
+from 0:42.</li>
+<li>A frozen page: refresh the browser. Memory lives on the server.</li>
+<li><strong>Never restart the server during the demo</strong>: a crash
+plus a restart scores U1 = 2.</li>
+<li>Use the backup laptop.</li>
+</ul>
+<p>The result is deterministic. E1 → feedback → E3 gives swap 0.64 vs
+keep routine 0.60, with the walk blocked. This holds even if you forget
+to reset the weights: a test drives exactly that path.</p>
+<h2 id="qa-bank-answer-in-20-s-then-offer-to-show-the-code">5. Q&amp;A
+bank (answer in ≤ 20 s, then offer to show the code)</h2>
+<h3 id="system">System</h3>
+<ul>
+<li><strong>Why is this a cognitive system and not just a
+model?</strong> It runs perceive → attend → remember → reason → decide →
+act → learn as seven modules. Each module has a typed input and output,
+and stored memory and learned parameters change the next decision.</li>
+<li><strong>Where is one module’s output the next module’s
+input?</strong> In <code>ward/pipeline.py</code>,
+<code>WardSystem.run</code>. Each result object holds its upstream
+result, and <code>test_output_of_each_stage_is_input_of_the_next</code>
+checks it.</li>
+<li><strong>Did you use an LLM?</strong> No. Every function is explicit
+code. The optional models are a ViT for photos and Whisper for
+voice.</li>
+<li><strong>What is real and what is not?</strong>
+<ul>
+<li>Real: the CGM, activity and meal log are participant 36 of CGMacros
+(PhysioNet, CC BY-NC-SA 4.0).</li>
+<li>Ours: the meal notes, feedback and effort ratings.</li>
+<li>Synthetic: the voice note, made with text-to-speech.</li>
+</ul></li>
+</ul>
+<h3 id="perception-wardperception.py-perceive">Perception —
+<code>ward/perception.py</code> · <code>perceive</code></h3>
+<ul>
+<li><strong>How do you handle noisy sensors?</strong>
+<ul>
+<li>Both sensors are resampled to 5 min.</li>
+<li>Implausible values are removed and gaps of 15 min or less are
+interpolated.</li>
+<li>Libre is calibrated to Dexcom with a rolling 24-hour median offset,
+and agreement is checked.</li>
+<li>The result is a quality score with flags.</li>
+</ul></li>
+<li><strong>Which features?</strong> Pre-meal baseline, peak, rise,
+minutes above 180, time to peak, iAUC, fastest rate of rise, and mean
+METs after the meal.</li>
+<li><strong>Text?</strong> Rule-based NLP: tokens, plurals, a multi-word
+food lexicon and negation (“no rice”). It is transparent and runs
+offline.</li>
+</ul>
+<h3 id="attention-wardattention.py-attend">Attention —
+<code>ward/attention.py</code> · <code>attend</code></h3>
+<ul>
+<li><strong>How is importance computed?</strong>
+<ul>
+<li>The meal score is 0.30·rise + 0.20·peak + 0.15·time above 180 +
+0.10·speed + 0.15·deviation from your usual
+<ul>
+<li>0.10·no activity.</li>
+</ul></li>
+<li>Safety items have fixed top priority.</li>
+<li>Items under 0.40 are ignored.</li>
+</ul></li>
+<li><strong>What does IsolationForest add?</strong> It flags responses
+that are unusual for this person (200 trees, over their meal
+history).</li>
+<li><strong>What changes if you raise the threshold?</strong> Reasoning
+only sees selected items. At 0.95 the E3 meal is ignored and the state
+becomes “stable”
+(<code>test_higher_attention_threshold_changes_the_conclusion</code>).</li>
+</ul>
+<h3 id="memory-wardmemory.py-remember">Memory —
+<code>ward/memory.py</code> · <code>remember</code></h3>
+<ul>
+<li><strong>Short- vs long-term?</strong> Working memory holds the last
+3 h of readings and the session log. Long-term memory is SQLite, with
+these tables:
+<ul>
+<li>profile, meal_events, recommendations, decisions;</li>
+<li>feedback, preferences (barriers);</li>
+<li>learned_params, learning_log.</li>
+</ul></li>
+<li><strong>How does memory change the result?</strong> For the same E3
+input without memory, the walk is allowed, personal evidence is 0
+instead of 3.25, the swap plan is different and there is no personal
+model. The Memory tab shows this.</li>
+<li><strong>Privacy?</strong> Data stays local. E-mail addresses and
+phone numbers are removed from notes, photo paths are kept only with
+consent, and <strong>Forget memory</strong> deletes everything.</li>
+</ul>
+<h3 id="reasoning-wardreasoning.py-reason">Reasoning —
+<code>ward/reasoning.py</code> · <code>reason</code></h3>
+<ul>
+<li><strong>Method?</strong> Forward chaining over 12 IF–THEN rules
+until nothing new follows, on a knowledge graph of 74 nodes and 86 edges
+(networkx). The rules in order:
+<ul>
+<li>R1–R4: safety and data quality;</li>
+<li>R5/R6: spike or stable;</li>
+<li>R7: carbohydrate attribution;</li>
+<li>R8: candidate actions;</li>
+<li>R9: barriers;</li>
+<li>R10: evidence;</li>
+<li>R11: walking risk;</li>
+<li>R12: no change.</li>
+</ul></li>
+<li><strong>Why rules and not a Bayesian network?</strong> There is too
+little data to estimate probability tables, and every conclusion here
+has a visible reason that can be tested.</li>
+</ul>
+<h3 id="decision-making-warddecision.py-decide">Decision-making —
+<code>ward/decision.py</code> · <code>decide</code></h3>
+<ul>
+<li><strong>How is this different from the DSS?</strong> Decision-making
+is Ward’s <strong>own</strong> choice: the safety gate, then WSM with
+its policy weights. The DSS is the <strong>human’s</strong> interactive
+layer on the same matrix: their weights, what-if, and the final
+confirmation.</li>
+<li><strong>What is the safety gate?</strong>
+<ul>
+<li>Confirmed hypoglycaemia → safety alert and professional review.</li>
+<li>Unverified low → fingerstick check.</li>
+<li>Low confidence → ask first. No coaching then.</li>
+</ul></li>
+</ul>
+<h3 id="action-wardaction.py-act">Action — <code>ward/action.py</code> ·
+<code>act</code></h3>
+<ul>
+<li><strong>What leaves the system?</strong>
+<ul>
+<li>a message;</li>
+<li>a PDF report;</li>
+<li>recommendation and decision records;</li>
+<li>an outbox notification (.json and .eml);</li>
+<li>a calendar reminder (.ics);</li>
+<li>for safety cases, a clinician PDF and e-mail.</li>
+</ul>
+The human’s choice is recorded with <code>decided_by = user</code>.</li>
+</ul>
+<h3 id="learning-wardlearning.py">Learning —
+<code>ward/learning.py</code></h3>
+<ul>
+<li><strong>What is learned?</strong>
+<ol type="1">
+<li>A ridge regression of the person’s glucose rise from carbohydrate,
+fibre, protein, activity and breakfast, retrained every cycle.</li>
+<li>Beta(a, b) acceptance per action and meal type.</li>
+<li>Policy weights updated when the human overrides Ward.</li>
+</ol></li>
+<li><strong>Why sign constraints?</strong> About 30 meals is too few.
+Early fits gave carbohydrate a <em>negative</em> effect, so signs follow
+the knowledge graph (positive coefficients on sign-oriented
+features).</li>
+<li><strong>Is the improvement real?</strong> Each meal is predicted
+only from earlier meals, with no look-ahead: 29.0 vs 57.9 mg/dL over 21
+predictions. Leave-one-out on 29 meals: 28.4 vs 56.2.</li>
+<li><strong>Beta update?</strong> Accepted → a + 1, dismissed → b + 1,
+and acceptance = a/(a + b). For example, food order after lunch went
+from Beta(1,1) to Beta(1,2), so 0.50 → 0.33.</li>
+<li><strong>Policy update?</strong> w ← normalise(max(w + 0.2·(u_human −
+u_system), 0.02)).</li>
+<li><strong>How do you show the behaviour changed?</strong> E3 with the
+model from E1 gives “keep routine”; with the learned model it gives
+“swap”. The Learning tab can also re-rank with any earlier model
+version.</li>
+</ul>
+<h3 id="dss-warddss">DSS — <code>ward/dss/</code></h3>
+<ul>
+<li><strong>Why WSM?</strong> It is transparent and compensatory, and
+each term w·u is the contribution we show.</li>
+<li><strong>Why min–max and not the lecture’s ratio
+normalisation?</strong> Time, risk and the keep-routine benefit are
+exactly 0, where min/x is undefined. A constant criterion gets 0.5.</li>
+<li><strong>TOPSIS?</strong> Vector normalisation, then weighting, then
+distances to the ideal and anti-ideal: C = D⁻/(D⁺ + D⁻). It is a
+cross-check, and disagreement is flagged.</li>
+<li><strong>AHP?</strong> Saaty pairwise judgements. Weights come from
+the row geometric mean, CR = CI/RI with RI(6) = 1.24, and the weights
+are applied only if CR ≤ 0.10.</li>
+<li><strong>Sensitivity thresholds?</strong> With the other weights kept
+in proportion, each WSM score is a line a + b·t, so the switch points
+are exact line intersections. This reproduces Lecture 7’s 40.16 %.</li>
+<li><strong>Monte Carlo?</strong> 2 000 draws: expected reduction from a
+triangular distribution (±50 %, or the food-order literature range),
+acceptance from its Beta. The output is P(rank 1); for E3, swap 0.44 vs
+keep routine 0.31.</li>
+<li><strong>Where do the criterion values come from?</strong>
+<ul>
+<li>Reduction: the personal model, the nutrient table and the knowledge
+graph.</li>
+<li>Acceptance: Beta.</li>
+<li>Evidence: Memory → R10.</li>
+<li>Time and effort: the catalogue (editable).</li>
+<li>Risk: R11.</li>
+</ul></li>
+<li><strong>Where is the human?</strong> They set the weights,
+constraints and ratings, see the ranking and the explanation, and
+confirm any option. Action executes it, and an override updates Ward’s
+policy.</li>
+</ul>
+<h3 id="evaluation-and-limits">Evaluation and limits</h3>
+<ul>
+<li><strong>How did you evaluate?</strong>
+<ul>
+<li>5/5 scenarios.</li>
+<li>One-step-ahead error.</li>
+<li>Lecture 7 numbers reproduced: 6/6.</li>
+<li>WSM–TOPSIS agreement over 1 000 random weight vectors.</li>
+<li>Monte Carlo robustness.</li>
+<li>Learning and memory effects.</li>
+<li>40 automated tests, including the UI.</li>
+</ul></li>
+<li><strong>Biggest limitations?</strong>
+<ul>
+<li>n = 1;</li>
+<li>associational, not causal;</li>
+<li>replayed data and scripted feedback;</li>
+<li>effort ratings are our judgement;</li>
+<li>an English food lexicon;</li>
+<li>not clinically validated.</li>
+</ul></li>
+<li><strong>With more time?</strong> More participants, a prospective
+study, a causal walking effect, attention weights learned from outcomes,
+and clinician review of the rules.</li>
+<li><strong>Will it run on my machine?</strong> Yes, with Python 3.11 or
+newer except 3.14.1. Run <code>pip install -r requirements.txt</code>
+and then <code>streamlit run app.py</code>. It was tested from the zip
+in fresh environments on 3.11, 3.12, 3.13 and 3.14.0.</li>
+</ul>
+<h2 id="checklists">6. Checklists</h2>
+<p><strong>Rehearsals</strong></p>
+<ul>
+<li>Three timed runs: talk ≤ 4:50 and demo ≤ 1:55.</li>
+<li>Then a mock Q&amp;A where each member answers questions about
+<em>another</em> member’s module.</li>
+<li>One member scores the run with the sheet in §7.</li>
+</ul>
+<p><strong>Day before (demo laptop)</strong></p>
+<ul>
+<li>Unzip the submission zip into a new folder.</li>
+<li>Run <code>python3 -m venv .venv</code> →
+<code>source .venv/bin/activate</code> →
+<code>pip install -r requirements.txt</code> →
+<code>streamlit run app.py</code>.</li>
+<li>Click through E1 → feedback → E3 once.</li>
+<li><code>python --version</code> must not be 3.14.1.</li>
+<li>This Mac’s shell profile sets
+<code>PYTHONPATH=:/usr/local/lib/python3.14/site-packages</code>. Start
+the demo with
+<code>env -u PYTHONPATH .venv/bin/streamlit run app.py</code> so no
+outside packages are mixed in.</li>
+<li>Copy the PDF to the laptop and a USB stick, and e-mail it to
+yourselves. Open it full-screen once.</li>
+<li>The backup laptop gets the same setup.</li>
+</ul>
+<p><strong>10 minutes before</strong></p>
+<ul>
+<li>Charge the laptop and turn on Do Not Disturb. Close messengers and
+e-mail.</li>
+<li>Start the app and press <strong>Load demo</strong>. Keep E1 selected
+and tab 1 visible.</li>
+<li>Set browser zoom to about 90 % and hide the bookmarks bar.</li>
+<li>Open the PDF on slide 1, full-screen.</li>
+</ul>
+<h2 id="self-assessment-against-the-scoring-sheet">7. Self-assessment
+against the scoring sheet</h2>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 25%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr>
+<th>Part</th>
+<th>Criterion</th>
+<th style="text-align: right;">Max</th>
+<th>Our evidence</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>T1–T7 functions</td>
+<td style="text-align: right;">21</td>
+<td>7 modules, typed in/out, tabs 1–7, tests per stage</td>
+<td>everyone must explain every module</td>
+</tr>
+<tr>
+<td>A</td>
+<td>D1 alternatives &amp; criteria</td>
+<td style="text-align: right;">2</td>
+<td>3–6 alternatives, 6 criteria marked ↑/↓, sliders</td>
+<td>—</td>
+</tr>
+<tr>
+<td>A</td>
+<td>D2 model</td>
+<td style="text-align: right;">3</td>
+<td>WSM + TOPSIS + AHP + Monte Carlo; Lecture 7 reproduced</td>
+<td>know the min–max reason</td>
+</tr>
+<tr>
+<td>A</td>
+<td>D3 recommendation</td>
+<td style="text-align: right;">2</td>
+<td>card + chart + table</td>
+<td>—</td>
+</tr>
+<tr>
+<td>A</td>
+<td>D4 explainability</td>
+<td style="text-align: right;">1</td>
+<td>contributions + runner-up chart + sentence</td>
+<td>—</td>
+</tr>
+<tr>
+<td>A</td>
+<td>D5 what-if</td>
+<td style="text-align: right;">2</td>
+<td>sliders, AHP, ratings, constraints, sensitivity, Monte Carlo</td>
+<td>show it live (demo 0:50)</td>
+</tr>
+<tr>
+<td>A</td>
+<td>E1 single cycle</td>
+<td style="text-align: right;">3</td>
+<td>stepper; <code>WardSystem.run</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>A</td>
+<td>E2 reproducibility</td>
+<td style="text-align: right;">2</td>
+<td>README, requirements, data, clean-install log</td>
+<td>submit the zip we tested</td>
+</tr>
+<tr>
+<td>A</td>
+<td>Q defense</td>
+<td style="text-align: right;">4</td>
+<td>§5</td>
+<td>short answers; show the code</td>
+</tr>
+<tr>
+<td>B</td>
+<td>P1–P7</td>
+<td style="text-align: right;">40</td>
+<td>10 slides, ≤ 32 words, ≥ 18 pt, a visual on every slide; notes ≈
+4:35</td>
+<td>timing, not reading</td>
+</tr>
+<tr>
+<td>C</td>
+<td>U1–U6</td>
+<td style="text-align: right;">20</td>
+<td>live, no errors, 7 tabs, DSS panel, demo path ≈ 1:10</td>
+<td>do not restart the server</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Still open for the team</strong></p>
+<ol type="1">
+<li>Confirm the roles in §2. The split there is a proposal.</li>
+<li>Optional: record a real voice note to replace the synthetic one.
+<ul>
+<li>Files:
+<code>ward-final/data/demo_inputs/voice_lunch_2022-04-07.wav</code>,
+plus its transcript <code>.txt</code>.</li>
+<li>Then update the “Synthetic” line in the README.</li>
+</ul></li>
+<li>Rehearse three times, and run a mock Q&amp;A.</li>
+</ol>
+</body>
+</html>
